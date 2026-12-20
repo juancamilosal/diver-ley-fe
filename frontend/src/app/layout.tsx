@@ -16,12 +16,12 @@ const texto = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Diver_Ley · Capacitación HSEQ que se juega",
-    template: "%s · Diver_Ley",
+    default: "DiverLey · Capacitación HSEQ que se juega",
+    template: "%s · DiverLey",
   },
   description:
     "Capacitación HSEQ con lecciones cortas, rachas y ligas. Tu equipo aprende la norma y los procedimientos de tu empresa en cinco minutos al día.",
-  icons: { icon: "/icono.png" },
+  icons: { icon: "/icono.png", apple: "/apple-icono.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Planes } from "@/components/Planes";
-import { Aviso, Boton, Campo, Logo, Selector, Tarjeta } from "@/components/ui";
+import { Aviso, Boton, Campo, Logo, Mascota, Selector, Tarjeta } from "@/components/ui";
 import { api, type Plan, type Usuario } from "@/lib/api";
 import { pesos } from "@/lib/formato";
 import { useParametro } from "@/lib/useParametro";
@@ -107,9 +107,14 @@ export default function Registro() {
       </header>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-10 pb-16">
-        <p className="text-xs font-semibold tracking-[0.14em] text-verde uppercase">Paso {paso + 1} de 3</p>
-        <h1 className="mt-2 text-3xl">Suscribe tu empresa</h1>
-        <p className="mt-1.5 text-texto-suave">En tres pasos tu equipo empieza a estudiar. 14 días gratis, sin tarjeta.</p>
+        <div className="flex items-end justify-between gap-6">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.14em] text-verde uppercase">Paso {paso + 1} de 3</p>
+            <h1 className="mt-2 text-3xl">Suscribe tu empresa</h1>
+            <p className="mt-1.5 text-texto-suave">En tres pasos tu equipo empieza a estudiar. 14 días gratis, sin tarjeta.</p>
+          </div>
+          <Mascota pose={(["portatil", "tableta", "celebra"] as const)[paso] ?? "portatil"} alto={120} className="-mb-2 hidden sm:block" />
+        </div>
 
         {/* Pasos */}
         <ol className="mt-8 mb-8 grid grid-cols-3 gap-3">

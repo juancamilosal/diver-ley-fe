@@ -4,7 +4,7 @@ import { ArrowRight, Building2, ClipboardCheck, Flame, HardHat, Trophy } from "l
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Aviso, Boton, Campo, Logo } from "@/components/ui";
+import { Aviso, Boton, Campo, Logo, Mascota } from "@/components/ui";
 import { api, type Usuario } from "@/lib/api";
 
 export default function Ingresar() {
@@ -68,7 +68,8 @@ export default function Ingresar() {
             })}
           </ul>
         </div>
-        <p className="relative text-sm text-white/40">Capacitación en seguridad, salud y ambiente para empresas.</p>
+        <p className="relative max-w-[60%] text-sm text-white/40">Capacitación en seguridad, salud y ambiente para empresas.</p>
+        <Mascota pose="completa" alto={310} className="absolute right-8 bottom-0 drop-shadow-[0_10px_30px_rgb(0_0_0/0.35)] xl:right-14" />
       </aside>
 
       {/* Formulario */}
@@ -77,6 +78,7 @@ export default function Ingresar() {
           <Link href="/" aria-label="Inicio" className="mb-10 inline-block lg:hidden">
             <Logo tamano={38} conTexto />
           </Link>
+          <Mascota pose="saludo" alto={110} className="mb-4 lg:hidden" />
           <h1 className="text-[28px] leading-tight">Ingresa a tu cuenta</h1>
           <p className="mt-1.5 mb-7 text-texto-suave">Sigue aprendiendo donde lo dejaste.</p>
 
@@ -121,7 +123,7 @@ export default function Ingresar() {
           )}
 
           <p className="mt-8 border-t border-borde pt-6 text-center text-sm text-texto-suave">
-            ¿Tu empresa aún no tiene Diver_Ley?{" "}
+            ¿Tu empresa aún no tiene DiverLey?{" "}
             <Link href="/registro" className="font-semibold text-verde hover:underline">
               Suscríbela
             </Link>

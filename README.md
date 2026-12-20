@@ -229,3 +229,14 @@ Para conectar la app móvil basta con ingresar por `auth/ingresar-codigo`, guard
 - **Conectar la app móvil a esta API.** Hoy usa contenido local.
 - **Reporte PDF de evidencias** de capacitación por colaborador, para auditorías.
 - **Revisión del contenido de ejemplo** por un profesional en SST con licencia.
+
+## Marca
+
+El logo y la mascota están en `frontend/public/marca/`:
+
+- `icono.png`: el escudo con el libro, el visto bueno y el casco. Lo usa el componente `Logo`, que escribe el nombre en dos colores ("Diver" azul y "Ley" verde).
+- `pose-*.webp`: la mascota en nueve poses (`completa`, `saludo`, `tableta`, `celebra`, `libro`, `portatil`, `brazos`, `corre` y `escudo`). Se usan con el componente `Mascota` de `components/ui.tsx`.
+- Los colores del tema (`globals.css`) salen del logo: azul `#0b2149`, verde `#0a8a43` y amarillo del casco `#fbbc05`.
+- En pantalla el nombre se escribe **DiverLey**, como en el logo.
+
+La mascota aparece en la portada, el ingreso, el registro, los estados vacíos, el final de la lección y la página de "no existe".

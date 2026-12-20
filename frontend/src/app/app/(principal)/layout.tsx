@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { EstadoUsuario } from "@/components/EstadoUsuario";
 import { ConProgreso, useProgreso } from "@/components/Progreso";
 import { salir, useUsuario } from "@/components/Sesion";
-import { Aviso, Avatar, Barra, Logo, Tarjeta } from "@/components/ui";
+import { Aviso, Avatar, Barra, Logo, Tarjeta, Mascota } from "@/components/ui";
 
 const menu = [
   { href: "/app", texto: "Aprender", icono: Home },
@@ -104,6 +104,10 @@ function Marco({ children }: { children: ReactNode }) {
                 </div>
               </Tarjeta>
             )}
+            <div className="flex items-end gap-3 rounded-2xl bg-gradient-to-br from-verde-suave to-casco-suave pt-4 pr-4 pl-3">
+              <Mascota pose="libro" alto={112} />
+              <p className="pb-4 text-sm leading-snug font-semibold text-navy">Cinco minutos al día bastan para llegar preparado a la auditoría.</p>
+            </div>
           </aside>
         </div>
 

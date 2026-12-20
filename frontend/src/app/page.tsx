@@ -22,7 +22,8 @@ import Link from "next/link";
 import { CelularDemo } from "@/components/CelularDemo";
 import { DemoPreguntas } from "@/components/DemoPreguntas";
 import { Planes } from "@/components/Planes";
-import { BotonLink, Logo } from "@/components/ui";
+import Image from "next/image";
+import { BotonLink, Logo, Mascota, type Pose } from "@/components/ui";
 
 const normas = ["Decreto 1072 de 2015", "Resolución 0312 de 2019", "Resolución 4272 de 2021", "Resolución 1401 de 2007", "Resolución 2184 de 2019"];
 
@@ -36,9 +37,9 @@ const funciones = [
 ];
 
 const pasos = [
-  { i: Building2, t: "Suscribe tu empresa", d: "Registra los datos de la empresa y elige el plan según tu número de colaboradores." },
-  { i: Users, t: "Crea a tu equipo", d: "Agrega a cada persona con su documento. Entran con el código de tu empresa, sin necesidad de correo." },
-  { i: FileCheck2, t: "Publica y mide", d: "Publica temas y evaluaciones. Sigue el avance de cada persona desde el panel." },
+  { i: Building2, pose: "portatil" as Pose, t: "Suscribe tu empresa", d: "Registra los datos de la empresa y elige el plan según tu número de colaboradores." },
+  { i: Users, pose: "tableta" as Pose, t: "Crea a tu equipo", d: "Agrega a cada persona con su documento. Entran con el código de tu empresa, sin necesidad de correo." },
+  { i: FileCheck2, pose: "escudo" as Pose, t: "Publica y mide", d: "Publica temas y evaluaciones. Sigue el avance de cada persona desde el panel." },
 ];
 
 const preguntas = [
@@ -56,7 +57,7 @@ export default function Inicio() {
     <div className="flex flex-1 flex-col bg-white">
       <header className="sticky top-0 z-40 border-b border-borde/70 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link href="/" aria-label="Diver_Ley, inicio">
+          <Link href="/" aria-label="DiverLey, inicio">
             <Logo tamano={34} conTexto />
           </Link>
           <nav className="hidden items-center gap-8 text-sm font-medium text-texto-suave md:flex">
@@ -226,6 +227,17 @@ export default function Inicio() {
                 </div>
               </div>
 
+              {/* La mascota, asomada a un lado del panel */}
+              <Image
+                src="/marca/pose-completa.webp"
+                alt=""
+                width={715}
+                height={1040}
+                unoptimized
+                priority
+                className="pointer-events-none absolute bottom-6 -left-6 hidden h-[330px] w-auto drop-shadow-[0_18px_24px_rgb(11_33_73/0.25)] select-none lg:block xl:-left-36 xl:h-[380px] 2xl:-left-48"
+              />
+
               {/* Tarjeta de lección */}
               <div className="flotar absolute -right-2 bottom-8 hidden w-64 rounded-2xl border border-borde bg-white p-4 text-left shadow-flotante lg:block xl:-right-10">
                 <div className="mb-3 flex items-center gap-2">
@@ -341,14 +353,16 @@ export default function Inicio() {
               <p className="mt-4 text-lg text-texto-suave">Tus colaboradores estudian desde el celular o el computador y solo ven los temas de tu empresa.</p>
             </div>
             <ol className="relative mt-16 grid gap-10 md:grid-cols-3 md:gap-8">
-              <span className="absolute top-6 right-[16.6%] left-[16.6%] hidden h-px bg-borde md:block" />
-              {pasos.map(({ i: Icono, t, d }, n) => (
-                <li key={t} className="relative text-center">
-                  <span className="relative mx-auto flex size-12 items-center justify-center rounded-full border border-borde bg-white text-verde shadow-tarjeta">
-                    <Icono size={20} />
-                    <span className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-white">{n + 1}</span>
+              {pasos.map(({ i: Icono, pose, t, d }, n) => (
+                <li key={t} className="relative rounded-3xl border border-borde bg-white px-6 pt-8 pb-8 text-center shadow-tarjeta">
+                  <span className="absolute top-5 left-5 flex size-8 items-center justify-center rounded-full bg-navy font-titulo text-sm font-bold text-white">{n + 1}</span>
+                  <span className="relative mx-auto flex size-40 items-end justify-center rounded-full bg-gradient-to-b from-verde-suave to-casco-suave">
+                    <Mascota pose={pose} alto={170} className="-mb-1" />
+                    <span className="absolute -right-1 bottom-2 flex size-10 items-center justify-center rounded-xl border-2 border-white bg-verde text-white shadow-tarjeta">
+                      <Icono size={19} />
+                    </span>
                   </span>
-                  <h3 className="mt-5 text-lg">{t}</h3>
+                  <h3 className="mt-6 text-lg">{t}</h3>
                   <p className="mx-auto mt-2 max-w-xs text-[15px] leading-relaxed text-texto-suave">{d}</p>
                 </li>
               ))}
@@ -384,12 +398,13 @@ export default function Inicio() {
                 </ul>
               </div>
             </div>
-            <div className="rounded-3xl border border-borde bg-fondo p-9 md:p-11">
+            <div className="relative overflow-hidden rounded-3xl border border-borde bg-fondo p-9 md:p-11">
+              <Mascota pose="celebra" alto={150} className="absolute right-5 bottom-0 hidden opacity-95 sm:block" />
               <span className="inline-flex items-center gap-2 rounded-full border border-verde/20 bg-verde-suave px-3 py-1 text-xs font-medium text-verde-oscuro">
                 <MonitorSmartphone size={13} /> Para tus colaboradores
               </span>
               <h2 className="mt-5 text-[28px] leading-tight">Aprender se siente como jugar</h2>
-              <ul className="mt-8 space-y-4">
+              <ul className="mt-8 space-y-4 sm:pr-32">
                 {[
                   "Lecciones de cinco minutos con respuesta inmediata y la norma que la sustenta.",
                   "Racha y meta diaria para practicar un poco cada día.",
@@ -466,9 +481,12 @@ export default function Inicio() {
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-navy-oscuro px-8 py-16 text-center text-white md:py-20">
             <div className="cuadricula-clara absolute inset-0" />
             <div className="absolute -bottom-48 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-verde-vivo/30 blur-[120px]" />
+            <Mascota pose="saludo" alto={230} className="absolute bottom-0 left-10 hidden lg:block" />
+            <Mascota pose="escudo" alto={230} className="absolute right-10 bottom-0 hidden lg:block" />
             <div className="relative">
+              <Mascota pose="celebra" alto={120} className="mx-auto mb-5 lg:hidden" />
               <h2 className="mx-auto max-w-2xl text-3xl leading-tight md:text-[40px]">Empieza hoy a capacitar a tu equipo</h2>
-              <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">Prueba Diver_Ley 14 días con tu equipo. Sin tarjeta para empezar.</p>
+              <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">Prueba DiverLey 14 días con tu equipo. Sin tarjeta para empezar.</p>
               <div className="mt-9 flex flex-wrap justify-center gap-3">
                 <BotonLink href="/registro" tamano="grande" className="!bg-white !text-navy hover:!bg-white/90">
                   Suscribir mi empresa <ArrowRight size={17} />
@@ -536,7 +554,7 @@ export default function Inicio() {
           </div>
         </div>
         <div className="border-t border-borde">
-          <p className="mx-auto max-w-6xl px-5 py-5 text-xs text-texto-suave">© Diver_Ley. Todos los derechos reservados.</p>
+          <p className="mx-auto max-w-6xl px-5 py-5 text-xs text-texto-suave">© DiverLey. Todos los derechos reservados.</p>
         </div>
       </footer>
     </div>

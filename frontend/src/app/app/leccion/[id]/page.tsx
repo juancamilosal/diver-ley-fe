@@ -3,7 +3,7 @@
 import { Award, CircleCheck, CircleX, Flame, Star, Target, X } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Aviso, Barra, Boton, Cargando, Confirmar } from "@/components/ui";
+import { Aviso, Barra, Boton, Cargando, Confirmar, Mascota } from "@/components/ui";
 import { api, type FinLeccion, type LeccionJuego } from "@/lib/api";
 import { Respondedor } from "@/components/Respondedor";
 import { completa, infoTipo, respuestaCorrecta, respuestaVacia, type Respuesta } from "@/lib/preguntas";
@@ -157,8 +157,12 @@ function Final({ fin, sesion, onSeguir }: { fin: FinLeccion; sesion: EstadoSesio
   const meta = fin.progreso.xpHoy >= fin.progreso.metaDiaria;
   return (
     <div className="flex min-h-screen flex-1 flex-col items-center justify-center bg-white px-5 py-10 text-center">
-      <div className={`rebote mb-6 flex size-28 items-center justify-center rounded-full text-white ${fin.temaCompleto ? "bg-dorado" : "bg-verde"}`} style={{ boxShadow: `0 8px 0 ${fin.temaCompleto ? "var(--color-dorado-oscuro)" : "var(--color-verde-oscuro)"}` }}>
-        {fin.temaCompleto ? <Award size={60} /> : <CircleCheck size={60} />}
+      <div className="rebote relative mb-5">
+        <span className={`absolute inset-x-0 bottom-0 mx-auto size-40 rounded-full ${fin.temaCompleto ? "bg-casco-suave" : "bg-verde-suave"}`} />
+        <Mascota pose={fin.temaCompleto ? "escudo" : "celebra"} alto={190} className="relative" />
+        <span className={`absolute -right-4 bottom-2 flex size-12 items-center justify-center rounded-full border-4 border-white text-white ${fin.temaCompleto ? "bg-dorado" : "bg-verde"}`}>
+          {fin.temaCompleto ? <Award size={24} /> : <CircleCheck size={24} />}
+        </span>
       </div>
       <h1 className="text-3xl text-verde">{fin.temaCompleto ? "¡Tema completado!" : "¡Lección completada!"}</h1>
       <p className="mt-2 text-texto-suave">

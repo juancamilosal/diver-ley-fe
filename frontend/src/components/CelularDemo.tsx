@@ -2,6 +2,7 @@
 
 import { Check, ClipboardCheck, Flame, Lock, Map, Play, Star, Trophy, User, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/ui";
 
 const pantallas = [
   { id: "ruta", titulo: "La ruta de estudio", texto: "Cada tema es un camino de lecciones cortas que se van abriendo.", icono: Map, dura: 4500 },
@@ -145,7 +146,7 @@ export function CelularDemo() {
 function Encabezado() {
   return (
     <div className="flex items-center justify-between px-5 py-2">
-      <span className="font-titulo text-[15px] font-extrabold tracking-tight">Diver_Ley</span>
+      <Logo tamano={22} conTexto />
       <span className="flex items-center gap-3 text-xs font-bold">
         <span className="flex items-center gap-1 text-naranja">
           <Flame size={15} fill="currentColor" /> 12

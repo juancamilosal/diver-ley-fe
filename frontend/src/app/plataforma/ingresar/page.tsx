@@ -4,7 +4,7 @@ import { ArrowRight, LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { Aviso, Boton, Campo, Logo } from "@/components/ui";
+import { Aviso, Boton, Campo, Logo, Mascota } from "@/components/ui";
 import { api, type Usuario } from "@/lib/api";
 
 export default function IngresarPlataforma() {
@@ -38,6 +38,7 @@ export default function IngresarPlataforma() {
       <div className="absolute -top-40 left-1/2 size-[520px] -translate-x-1/2 rounded-full bg-dorado/10 blur-3xl" aria-hidden />
       <div className="relative w-full max-w-md">
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
+          <Mascota pose="brazos" alto={150} className="-mb-1" />
           <Logo tamano={44} conTexto claro />
           <span className="rounded-md bg-dorado/15 px-2.5 py-1 text-xs font-semibold tracking-[0.16em] text-dorado uppercase">Administración de la plataforma</span>
         </div>

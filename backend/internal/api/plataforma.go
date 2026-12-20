@@ -103,7 +103,7 @@ func (s *Servidor) soloPlataforma(h manejador) http.Handler {
 				return fallo(http.StatusUnauthorized, "Tu sesión terminó. Ingresa de nuevo.")
 			}
 			if ses.Rol != RolPlataforma {
-				return fallo(http.StatusForbidden, "Esta sección es solo para el administrador de Diver_Ley")
+				return fallo(http.StatusForbidden, "Esta sección es solo para el administrador de DiverLey")
 			}
 			var existe bool
 			if err := s.db.QueryRow(r.Context(), `select exists(select 1 from administradores_plataforma where id = $1)`,

@@ -86,7 +86,7 @@ export function FormularioColaborador({
 export function ClaveEntregada({ nombre, documento, clave, onListo }: { nombre: string; documento: string; clave: string; onListo: () => void }) {
   const { usuario } = useUsuario();
   const [copiado, setCopiado] = useState(false);
-  const texto = `Hola ${nombre.split(" ")[0]}, ya puedes estudiar en Diver_Ley desde la app o en la web.\nCódigo de la empresa: ${usuario.empresa.codigo}\nDocumento: ${documento}\nContraseña: ${clave}`;
+  const texto = `Hola ${nombre.split(" ")[0]}, ya puedes estudiar en DiverLey desde la app o en la web.\nCódigo de la empresa: ${usuario.empresa.codigo}\nDocumento: ${documento}\nContraseña: ${clave}`;
   const copiar = async () => {
     await navigator.clipboard.writeText(texto).catch(() => {});
     setCopiado(true);

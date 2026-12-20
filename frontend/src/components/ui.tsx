@@ -1,23 +1,53 @@
 "use client";
 
-import { ShieldCheck, X } from "lucide-react";
+import { X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, type ButtonHTMLAttributes, type ReactNode } from "react";
 
-/** Logo de la marca: escudo con visto bueno sobre verde, como en la app. */
+/** Logo de la marca: el escudo con el libro y el casco, y el nombre en dos colores. */
 export function Logo({ tamano = 40, conTexto = false, claro = false }: { tamano?: number; conTexto?: boolean; claro?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <span
-        className="inline-flex items-center justify-center bg-gradient-to-br from-verde-vivo to-verde-oscuro text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_1px_2px_rgb(15_90_48/0.4)]"
-        style={{ width: tamano, height: tamano, borderRadius: tamano * 0.28 }}
-      >
-        <ShieldCheck size={tamano * 0.58} strokeWidth={2.4} />
-      </span>
+    <span className="inline-flex items-center gap-2">
+      <Image src="/marca/icono.png" alt={conTexto ? "" : "DiverLey"} width={tamano} height={tamano} unoptimized priority className="shrink-0" />
       {conTexto && (
-        <span className={`font-titulo text-[19px] font-extrabold tracking-tight ${claro ? "text-white" : "text-navy"}`}>Diver_Ley</span>
+        <span className="font-titulo font-extrabold tracking-[-0.03em]" style={{ fontSize: Math.max(17, tamano * 0.58) }}>
+          <span className={claro ? "text-white" : "text-navy"}>Diver</span>
+          <span className={claro ? "text-menta" : "text-verde"}>Ley</span>
+        </span>
       )}
     </span>
+  );
+}
+
+/** Poses de la mascota (el trabajador con casco) y su tamaño original. */
+const poses = {
+  completa: [715, 1040],
+  saludo: [275, 502],
+  tableta: [311, 502],
+  celebra: [321, 495],
+  libro: [325, 502],
+  portatil: [358, 487],
+  brazos: [238, 500],
+  corre: [338, 498],
+  escudo: [321, 498],
+} as const;
+export type Pose = keyof typeof poses;
+
+/** La mascota de DiverLey. Es decorativa: no dice nada que no esté en el texto. */
+export function Mascota({ pose = "saludo", alto = 160, className = "" }: { pose?: Pose; alto?: number; className?: string }) {
+  const [w, h] = poses[pose];
+  return (
+    <Image
+      src={`/marca/pose-${pose}.webp`}
+      alt=""
+      aria-hidden="true"
+      width={Math.round((alto * w) / h)}
+      height={alto}
+      unoptimized
+      className={`pointer-events-none shrink-0 select-none ${className}`}
+      style={{ height: alto, width: "auto" }}
+    />
   );
 }
 
@@ -245,10 +275,13 @@ export function Avatar({ nombre, tamano = 40, color = "bg-navy" }: { nombre: str
   );
 }
 
-export function Vacio({ icono, titulo, texto, accion }: { icono: ReactNode; titulo: string; texto: string; accion?: ReactNode }) {
+export function Vacio({ icono, titulo, texto, accion, pose = "libro" }: { icono: ReactNode; titulo: string; texto: string; accion?: ReactNode; pose?: Pose }) {
   return (
     <Tarjeta className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-verde-suave text-verde">{icono}</div>
+      <div className="relative mb-4">
+        <Mascota pose={pose} alto={124} />
+        <span className="absolute -right-3 bottom-1 flex size-9 items-center justify-center rounded-xl border-2 border-white bg-verde-suave text-verde [&>svg]:size-[18px]">{icono}</span>
+      </div>
       <h3 className="text-lg">{titulo}</h3>
       <p className="mt-1 max-w-md text-sm text-texto-suave">{texto}</p>
       {accion && <div className="mt-5">{accion}</div>}

@@ -23,7 +23,7 @@ export default function ResumenPlataforma() {
     <div className="space-y-8">
       <div>
         <p className="text-xs font-semibold tracking-[0.14em] text-dorado-oscuro uppercase">Plataforma</p>
-        <h1 className="mt-1 text-3xl">Resumen de Diver_Ley</h1>
+        <h1 className="mt-1 text-3xl">Resumen de DiverLey</h1>
         <p className="mt-1 text-texto-suave">Todas las empresas, sus suscripciones y lo que ingresa.</p>
       </div>
 

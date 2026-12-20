@@ -1,4 +1,4 @@
-// Tipos y ayudas del panel de la plataforma (el dueño de Diver_Ley).
+// Tipos y ayudas del panel de la plataforma (el dueño de DiverLey).
 import type { Colaborador, Empresa, Pago, Plan, Suscripcion } from "./api";
 
 export interface AdminPlataforma {

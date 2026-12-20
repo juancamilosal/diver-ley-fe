@@ -51,7 +51,7 @@ export default function PanelResumen() {
 
       {(bienvenida || sinEquipo || sinTemas) && (
         <Tarjeta className="p-6">
-          <h2 className="text-xl">{bienvenida ? "¡Bienvenido a Diver_Ley!" : "Termina de preparar tu cuenta"}</h2>
+          <h2 className="text-xl">{bienvenida ? "¡Bienvenido a DiverLey!" : "Termina de preparar tu cuenta"}</h2>
           <p className="mt-1 text-sm text-texto-suave">Tres pasos para que tu equipo empiece a estudiar.</p>
           <ol className="mt-5 grid gap-3 md:grid-cols-3">
             {[

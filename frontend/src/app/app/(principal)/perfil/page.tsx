@@ -164,7 +164,7 @@ export default function PerfilPagina() {
             <p className="mt-6 text-sm text-texto-suave">
               {u.empresa.razonSocial} · {fechaCorta(certificado.fecha)}
             </p>
-            <p className="mt-1 text-xs text-gris-oscuro">Diver_Ley</p>
+            <p className="mt-1 text-xs text-gris-oscuro">DiverLey</p>
           </div>
         )}
       </Modal>

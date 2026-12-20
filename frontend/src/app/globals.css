@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
-/* Verde y azul oscuro de la marca (los de la app móvil), sobre una base neutra y sobria. */
+/* Azul, verde y amarillo del logo de DiverLey, sobre una base neutra y sobria. */
 @theme {
-  --color-navy: #14213d;
-  --color-navy-claro: #1e2f52;
-  --color-navy-oscuro: #0c1629;
-  --color-verde: #17733f;
-  --color-verde-oscuro: #0f5a30;
-  --color-verde-vivo: #25a55f;
-  --color-verde-suave: #e8f5ed;
-  --color-menta: #7fd6a0;
+  --color-navy: #0b2149;
+  --color-navy-claro: #16346a;
+  --color-navy-oscuro: #07152f;
+  --color-verde: #0a8a43;
+  --color-verde-oscuro: #076c34;
+  --color-verde-vivo: #0db45c;
+  --color-verde-suave: #e6f6ec;
+  --color-menta: #7fe0a8;
+  --color-casco: #fbbc05;
+  --color-casco-suave: #fff6d6;
   --color-fondo: #f6f7f9;
   --color-naranja: #d9661f;
   --color-naranja-oscuro: #b94f12;
@@ -20,7 +22,7 @@
   --color-borde: #e3e7ed;
   --color-gris: #eef0f3;
   --color-gris-oscuro: #7b8696;
-  --color-texto: #14213d;
+  --color-texto: #0b2149;
   --color-texto-suave: #566172;
 
   --font-titulo: var(--fuente-titulo), ui-sans-serif, system-ui, sans-serif;

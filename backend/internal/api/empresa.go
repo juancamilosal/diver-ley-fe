@@ -140,7 +140,7 @@ func (s *Servidor) cobrar(ctx context.Context, empresaID string, plan Plan, peri
 	valor := valorPeriodo(plan, periodo)
 	res, err := s.pagos.Cobrar(ctx, pagos.Cobro{
 		EmpresaID:   empresaID,
-		Descripcion: fmt.Sprintf("Diver_Ley plan %s (%s)", plan.Nombre, periodo),
+		Descripcion: fmt.Sprintf("DiverLey plan %s (%s)", plan.Nombre, periodo),
 		Valor:       valor,
 	})
 	if err != nil {
