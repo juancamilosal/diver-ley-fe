@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowUp, CircleCheck, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { mover } from "@/components/EditorPregunta";
+import { EditorPregunta, mover, preguntaVacia as nuevaPregunta } from "@/components/EditorPregunta";
 import { AreaTexto, Aviso, Boton, Campo, Cargando, Interruptor, Selector, Tarjeta } from "@/components/ui";
 import { api, type Evaluacion, type PreguntaEvaluacion, type Tema } from "@/lib/api";
 
@@ -12,7 +12,7 @@ type Borrador = Pick<Evaluacion, "titulo" | "descripcion" | "temaId" | "duracion
   preguntas: PreguntaEvaluacion[];
 };
 
-const preguntaVacia = (tema = ""): PreguntaEvaluacion => ({ tema, enunciado: "", opciones: ["", "", ""], correcta: 0, explicacion: "", fuente: "" });
+const preguntaVacia = (tema = ""): PreguntaEvaluacion => ({ ...nuevaPregunta("opcion"), tema });
 
 const nueva: Borrador = {
   titulo: "",
@@ -25,8 +25,6 @@ const nueva: Borrador = {
   publicada: false,
   preguntas: [preguntaVacia()],
 };
-
-const entrada = "h-11 w-full rounded-xl border border-borde bg-white px-3 text-[15px] outline-none focus:border-verde";
 
 export default function EditorEvaluacion() {
   const { id } = useParams<{ id: string }>();
@@ -106,7 +104,7 @@ export default function EditorEvaluacion() {
 
       <div className="flex items-baseline justify-between">
         <h2 className="text-xl">Preguntas ({ev.preguntas.length})</h2>
-        <p className="text-sm text-texto-suave">El tema de cada pregunta sirve para ver los aciertos por tema.</p>
+        <p className="text-sm text-texto-suave">Elige el tipo de cada pregunta. El tema sirve para ver los aciertos por tema.</p>
       </div>
 
       <datalist id="temas-preguntas">
@@ -117,63 +115,16 @@ export default function EditorEvaluacion() {
 
       <div className="space-y-3">
         {ev.preguntas.map((p, i) => (
-          <Tarjeta key={i} className="p-4">
-            <div className="mb-3 flex items-center gap-2">
-              <span className="font-titulo font-bold text-texto-suave">Pregunta {i + 1}</span>
-              <input value={p.tema} onChange={(e) => setPregunta(i, { ...p, tema: e.target.value })} list="temas-preguntas" placeholder="Tema (p. ej. Emergencias)" aria-label="Tema de la pregunta" className="h-9 flex-1 rounded-xl border border-borde px-3 text-sm outline-none focus:border-verde" />
-              <button type="button" onClick={() => setEv({ ...ev, preguntas: mover(ev.preguntas, i, -1) })} className="rounded-lg p-1.5 text-gris-oscuro hover:bg-gris" aria-label="Subir">
-                <ArrowUp size={16} />
-              </button>
-              <button type="button" onClick={() => setEv({ ...ev, preguntas: mover(ev.preguntas, i, 1) })} className="rounded-lg p-1.5 text-gris-oscuro hover:bg-gris" aria-label="Bajar">
-                <ArrowDown size={16} />
-              </button>
-              <button type="button" onClick={() => setEv({ ...ev, preguntas: ev.preguntas.filter((_, k) => k !== i) })} className="rounded-lg p-1.5 text-gris-oscuro hover:bg-gris hover:text-naranja-oscuro" aria-label="Eliminar pregunta">
-                <Trash2 size={16} />
-              </button>
-            </div>
-            <textarea
-              value={p.enunciado}
-              onChange={(e) => setPregunta(i, { ...p, enunciado: e.target.value })}
-              placeholder="Pregunta como la haría un auditor"
-              aria-label="Enunciado"
-              className="min-h-16 w-full rounded-xl border border-borde px-3 py-2 text-[15px] outline-none focus:border-verde"
-            />
-            <div className="mt-3 space-y-2">
-              {p.opciones.map((o, j) => (
-                <div key={j} className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPregunta(i, { ...p, correcta: j })}
-                    aria-label={`Marcar opción ${j + 1} como correcta`}
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-full border ${p.correcta === j ? "border-verde bg-verde text-white" : "border-borde text-transparent hover:text-borde"}`}
-                  >
-                    <CircleCheck size={18} />
-                  </button>
-                  <input value={o} onChange={(e) => setPregunta(i, { ...p, opciones: p.opciones.map((x, k) => (k === j ? e.target.value : x)) })} className={entrada} placeholder={`Opción ${j + 1}`} />
-                  <button
-                    type="button"
-                    disabled={p.opciones.length <= 2}
-                    onClick={() =>
-                      setPregunta(i, { ...p, opciones: p.opciones.filter((_, k) => k !== j), correcta: p.correcta === j ? 0 : p.correcta > j ? p.correcta - 1 : p.correcta })
-                    }
-                    className="rounded-lg p-1.5 text-gris-oscuro hover:bg-gris disabled:opacity-30"
-                    aria-label="Quitar opción"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              ))}
-              {p.opciones.length < 6 && (
-                <button type="button" onClick={() => setPregunta(i, { ...p, opciones: [...p.opciones, ""] })} className="flex items-center gap-1 text-sm font-semibold text-verde hover:underline">
-                  <Plus size={16} /> Agregar opción
-                </button>
-              )}
-            </div>
-            <div className="mt-3 grid gap-2 md:grid-cols-[2fr_1fr]">
-              <input value={p.explicacion} onChange={(e) => setPregunta(i, { ...p, explicacion: e.target.value })} className={entrada} placeholder="Explicación (se muestra al revisar el resultado)" aria-label="Explicación" />
-              <input value={p.fuente} onChange={(e) => setPregunta(i, { ...p, fuente: e.target.value })} className={entrada} placeholder="Norma o documento" aria-label="Fuente" />
-            </div>
-          </Tarjeta>
+          <EditorPregunta
+            key={i}
+            numero={i + 1}
+            pregunta={p}
+            conTema
+            listaTemas="temas-preguntas"
+            onCambio={(q) => setPregunta(i, { ...q, tema: q.tema ?? "" })}
+            onBorrar={() => setEv({ ...ev, preguntas: ev.preguntas.filter((_, k) => k !== i) })}
+            onMover={(d) => setEv({ ...ev, preguntas: mover(ev.preguntas, i, d) })}
+          />
         ))}
         <Boton variante="secundario" onClick={() => setEv({ ...ev, preguntas: [...ev.preguntas, preguntaVacia(ev.preguntas.at(-1)?.tema)] })}>
           <Plus size={18} /> Agregar pregunta

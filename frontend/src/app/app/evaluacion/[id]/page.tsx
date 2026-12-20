@@ -4,16 +4,37 @@ import { ArrowLeft, ArrowRight, Timer } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Aviso, Boton, Cargando, Confirmar } from "@/components/ui";
+import { Respondedor } from "@/components/Respondedor";
 import { api, type IntentoEnCurso } from "@/lib/api";
+import { infoTipo, respuestaVacia, type Respuesta } from "@/lib/preguntas";
 
 const claveGuardado = (intento: string) => `diverley:intento:${intento}`;
+
+// Una pregunta cuenta como respondida cuando tiene algo marcado.
+const tieneAlgo = (r: Respuesta | undefined) => !!r && r.some((x) => x >= 0);
+
+// Lee lo guardado en el navegador; acepta el formato viejo (un número por pregunta).
+function leerGuardadas(texto: string | null): Record<string, Respuesta> {
+  if (!texto) return {};
+  try {
+    const crudo = JSON.parse(texto) as Record<string, unknown>;
+    const limpio: Record<string, Respuesta> = {};
+    for (const [k, v] of Object.entries(crudo)) {
+      if (typeof v === "number") limpio[k] = [v];
+      else if (Array.isArray(v) && v.every((x) => typeof x === "number")) limpio[k] = v;
+    }
+    return limpio;
+  } catch {
+    return {};
+  }
+}
 
 export default function PresentarEvaluacion() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [intento, setIntento] = useState<IntentoEnCurso | null>(null);
   const [error, setError] = useState("");
-  const [respuestas, setRespuestas] = useState<Record<string, number>>({});
+  const [respuestas, setRespuestas] = useState<Record<string, Respuesta>>({});
   const [indice, setIndice] = useState(0);
   const [restante, setRestante] = useState<number | null>(null);
   const [confirmar, setConfirmar] = useState(false);
@@ -26,8 +47,7 @@ export default function PresentarEvaluacion() {
     api<IntentoEnCurso>(`/app/evaluaciones/${id}/iniciar`, { metodo: "POST" })
       .then((i) => {
         desfase.current = new Date(i.ahora).getTime() - Date.now();
-        const guardadas = localStorage.getItem(claveGuardado(i.intentoId));
-        if (guardadas) setRespuestas(JSON.parse(guardadas));
+        setRespuestas(leerGuardadas(localStorage.getItem(claveGuardado(i.intentoId))));
         setIntento(i);
       })
       .catch((e) => setError(e.message));
@@ -38,7 +58,9 @@ export default function PresentarEvaluacion() {
     enviado.current = true;
     setEnviando(true);
     try {
-      await api(`/app/intentos/${intento.intentoId}/enviar`, { cuerpo: { respuestas } });
+      // Las preguntas sin nada marcado no se envían: cuentan como sin responder.
+      const marcadas = Object.fromEntries(Object.entries(respuestas).filter(([, r]) => tieneAlgo(r)));
+      await api(`/app/intentos/${intento.intentoId}/enviar`, { cuerpo: { respuestas: marcadas } });
       localStorage.removeItem(claveGuardado(intento.intentoId));
       router.replace(`/app/intentos/${intento.intentoId}`);
     } catch (e) {
@@ -62,8 +84,8 @@ export default function PresentarEvaluacion() {
     return () => clearInterval(t);
   }, [intento, enviar]);
 
-  const elegir = (preguntaId: string, opcion: number) => {
-    const nuevas = { ...respuestas, [preguntaId]: opcion };
+  const elegir = (preguntaId: string, r: Respuesta) => {
+    const nuevas = { ...respuestas, [preguntaId]: r };
     setRespuestas(nuevas);
     if (intento) localStorage.setItem(claveGuardado(intento.intentoId), JSON.stringify(nuevas));
   };
@@ -81,7 +103,7 @@ export default function PresentarEvaluacion() {
 
   const p = intento.preguntas[indice];
   const total = intento.preguntas.length;
-  const respondidas = intento.preguntas.filter((q) => respuestas[q.id] !== undefined).length;
+  const respondidas = intento.preguntas.filter((q) => tieneAlgo(respuestas[q.id])).length;
   const min = Math.floor(restante / 60);
   const seg = String(restante % 60).padStart(2, "0");
   const poco = restante <= 60;
@@ -110,10 +132,10 @@ export default function PresentarEvaluacion() {
             <button
               key={q.id}
               onClick={() => setIndice(i)}
-              aria-label={`Pregunta ${i + 1}${respuestas[q.id] !== undefined ? ", respondida" : ""}`}
+              aria-label={`Pregunta ${i + 1}${tieneAlgo(respuestas[q.id]) ? ", respondida" : ""}`}
               aria-current={i === indice}
               className={`size-8 shrink-0 rounded-lg text-sm font-bold transition ${
-                i === indice ? "bg-navy text-white" : respuestas[q.id] !== undefined ? "bg-verde-suave text-verde-oscuro" : "bg-gris text-texto-suave"
+                i === indice ? "bg-navy text-white" : tieneAlgo(respuestas[q.id]) ? "bg-verde-suave text-verde-oscuro" : "bg-gris text-texto-suave"
               }`}
             >
               {i + 1}
@@ -127,23 +149,9 @@ export default function PresentarEvaluacion() {
           Pregunta {indice + 1} de {total}
           {p.tema && ` · ${p.tema}`}
         </p>
-        <h1 className="mt-3 text-2xl leading-snug">{p.enunciado}</h1>
-        <div className="mt-8 space-y-3">
-          {p.opciones.map((o, i) => {
-            const elegida = respuestas[p.id] === i;
-            return (
-              <button
-                key={i}
-                onClick={() => elegir(p.id, i)}
-                aria-pressed={elegida}
-                className={`boton-relieve flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-[17px] font-bold ${elegida ? "border-navy bg-navy text-white" : "border-borde bg-white"}`}
-                style={{ ["--sombra" as string]: elegida ? "#0b1426" : "var(--color-borde)" }}
-              >
-                <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg border text-sm ${elegida ? "border-white/40" : "border-borde text-texto-suave"}`}>{String.fromCharCode(65 + i)}</span>
-                {o}
-              </button>
-            );
-          })}
+        <p className="mt-3 text-sm font-medium text-texto-suave">{infoTipo(p.tipo).instruccion}</p>
+        <div className="mt-4">
+          <Respondedor pregunta={p} valor={respuestas[p.id] ?? respuestaVacia(p)} onCambio={(r) => elegir(p.id, r)} />
         </div>
       </main>
 

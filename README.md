@@ -130,6 +130,20 @@ cd frontend && npx tsc --noEmit && npx eslint src pruebas && npm test && npm run
 
 ## Reglas del juego (iguales a la app móvil)
 
+- **Tipos de pregunta (8):** opción única, verdadero o falso, completar la frase, ordenar pasos,
+  selección múltiple, arrastrar a los espacios, relacionar parejas y clasificar en grupos.
+  Sirven en las lecciones y en las evaluaciones, y se configuran en el editor del administrador
+  (con vista previa).
+  - Modelo: `opciones`, `correcta` (opción única, verdadero o falso y completar), `correctas`
+    (lista: las opciones correctas, el orden, la palabra de cada espacio `___`, la pareja o el
+    grupo de cada opción) y `grupos` (parejas o nombres de los grupos).
+  - La respuesta es una lista con la misma forma que `correctas`. Se califica todo o nada.
+  - Las reglas están en `backend/internal/juego` y en `frontend/src/lib/preguntas.ts`; la
+    migración es `002_tipos_de_pregunta.sql`.
+  - Los temas de ejemplo traen una pregunta de cada tipo nuevo (`plantilla/interactivas.json`).
+  - **La app móvil todavía no muestra los cuatro tipos nuevos.**
+- **Página de inicio:** demostración para responder los ocho tipos (`DemoPreguntas`) y un
+  celular con las pantallas de la app, que cambian solas o al tocarlas (`CelularDemo`).
 - **XP de lección:** 5 + 2 por pregunta acertada al primer intento + 5 si no hubo errores.
   Las preguntas falladas vuelven al final.
 - **XP de evaluación:** 2 por acierto + 10 si aprueba.

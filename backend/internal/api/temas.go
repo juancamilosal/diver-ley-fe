@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -73,7 +74,7 @@ func (s *Servidor) tema(ctx context.Context, empresaID, id string) (Tema, error)
 		return t, err
 	}
 	filas, err := s.db.Query(ctx, `select l.id, l.titulo, p.id, p.tipo, p.enunciado, p.opciones, p.correcta,
-			p.explicacion, p.fuente
+			p.explicacion, p.fuente, p.correctas, p.grupos
 		from lecciones l left join preguntas p on p.leccion_id = l.id
 		where l.tema_id = $1 order by l.orden, l.id, p.orden`, t.ID)
 	if err != nil {
@@ -84,9 +85,10 @@ func (s *Servidor) tema(ctx context.Context, empresaID, id string) (Tema, error)
 	for filas.Next() {
 		var lid, ltitulo string
 		var pid, tipo, enunciado, explicacion, fuente *string
-		var opciones []byte
+		var opciones, correctas, grupos []byte
 		var correcta *int
-		if err := filas.Scan(&lid, &ltitulo, &pid, &tipo, &enunciado, &opciones, &correcta, &explicacion, &fuente); err != nil {
+		if err := filas.Scan(&lid, &ltitulo, &pid, &tipo, &enunciado, &opciones, &correcta, &explicacion, &fuente,
+			&correctas, &grupos); err != nil {
 			return t, err
 		}
 		if n := len(t.Lecciones); n == 0 || t.Lecciones[n-1].ID != lid {
@@ -97,9 +99,11 @@ func (s *Servidor) tema(ctx context.Context, empresaID, id string) (Tema, error)
 		}
 		p := juego.Pregunta{ID: *pid, Tipo: *tipo, Enunciado: *enunciado, Correcta: *correcta,
 			Explicacion: *explicacion, Fuente: *fuente}
-		if err := json.Unmarshal(opciones, &p.Opciones); err != nil {
+		if err := errors.Join(json.Unmarshal(opciones, &p.Opciones), json.Unmarshal(correctas, &p.Correctas),
+			json.Unmarshal(grupos, &p.Grupos)); err != nil {
 			return t, err
 		}
+		p.Normalizar()
 		l := &t.Lecciones[len(t.Lecciones)-1]
 		l.Preguntas = append(l.Preguntas, p)
 		t.TotalPreguntas++
@@ -178,10 +182,13 @@ func guardarLecciones(ctx context.Context, tx pgx.Tx, temaID string, lecciones [
 			return err
 		}
 		for j, p := range l.Preguntas {
+			p.Normalizar()
 			opciones, _ := json.Marshal(p.Opciones)
+			correctas, _ := json.Marshal(p.Correctas)
+			grupos, _ := json.Marshal(p.Grupos)
 			if _, err := tx.Exec(ctx, `insert into preguntas (leccion_id, tipo, enunciado, opciones, correcta,
-				explicacion, fuente, orden) values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-				id, p.Tipo, p.Enunciado, opciones, p.Correcta, p.Explicacion, p.Fuente, j); err != nil {
+				explicacion, fuente, orden, correctas, grupos) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+				id, p.Tipo, p.Enunciado, opciones, p.Correcta, p.Explicacion, p.Fuente, j, correctas, grupos); err != nil {
 				return err
 			}
 		}

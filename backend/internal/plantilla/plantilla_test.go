@@ -19,8 +19,22 @@ func TestTemasDeEjemplo(t *testing.T) {
 			}
 		}
 	}
-	if len(temas) != 7 || lecciones != 14 || preguntas != 70 {
+	if len(temas) != 7 || lecciones != 14 || preguntas != 74 {
 		t.Fatalf("contenido: %d temas, %d lecciones, %d preguntas", len(temas), lecciones, preguntas)
+	}
+	// Las cuatro preguntas interactivas, una de cada tipo nuevo.
+	tipos := map[string]int{}
+	for _, tm := range temas {
+		for _, l := range tm.Lecciones {
+			for _, p := range l.Preguntas {
+				tipos[p.Tipo]++
+			}
+		}
+	}
+	for _, tipo := range []string{"multiple", "arrastrar", "emparejar", "clasificar"} {
+		if tipos[tipo] != 1 {
+			t.Errorf("debería haber una pregunta de tipo %s y hay %d", tipo, tipos[tipo])
+		}
 	}
 	ev, err := EvaluacionEjemplo()
 	if err != nil {

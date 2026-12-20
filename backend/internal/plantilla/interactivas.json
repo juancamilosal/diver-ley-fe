@@ -1,0 +1,46 @@
+{
+  "nota": "Preguntas de los tipos que solo tiene la web (selección múltiple, arrastrar, relacionar y clasificar). Se agregan al final de la lección indicada. Se basan en las mismas normas de unidades.json.",
+  "preguntas": [
+    {
+      "tema": "Fundamentos del SG-SST",
+      "leccion": "¿Qué es el SG-SST?",
+      "tipo": "emparejar",
+      "enunciado": "Relaciona cada norma con lo que regula.",
+      "opciones": ["Decreto 1072 de 2015", "Resolución 0312 de 2019", "Resolución 4272 de 2021", "Resolución 1401 de 2007"],
+      "grupos": ["El SG-SST", "Los estándares mínimos", "El trabajo en alturas", "La investigación de accidentes e incidentes"],
+      "explicacion": "El Decreto 1072 reúne las reglas del SG-SST; las resoluciones desarrollan temas puntuales.",
+      "fuente": "Decreto 1072 de 2015"
+    },
+    {
+      "tema": "Trabajo en alturas",
+      "leccion": "Prevención y protección",
+      "tipo": "multiple",
+      "enunciado": "¿Cuáles de estos son equipos de protección contra caídas? Marca todos los que apliquen.",
+      "opciones": ["Arnés de cuerpo completo", "Línea de vida", "Absorbedor de choque", "Barandas", "Delimitación del área"],
+      "correctas": [0, 1, 2],
+      "explicacion": "El arnés, la línea de vida y el absorbedor detienen la caída. Las barandas y la delimitación son medidas de prevención: evitan que la caída ocurra.",
+      "fuente": "Res. 4272 de 2021"
+    },
+    {
+      "tema": "Accidentes e incidentes",
+      "leccion": "La investigación",
+      "tipo": "arrastrar",
+      "enunciado": "El accidente se reporta a la ARL y a la EPS en máximo ___ días hábiles y se investiga en máximo ___ días.",
+      "opciones": ["2", "15", "5", "30"],
+      "correctas": [0, 1],
+      "explicacion": "Dos días hábiles para reportar y quince días para investigar.",
+      "fuente": "Res. 1401 de 2007"
+    },
+    {
+      "tema": "Gestión ambiental en obra",
+      "leccion": "Separar en la fuente",
+      "tipo": "clasificar",
+      "enunciado": "Lleva cada residuo a su caneca.",
+      "opciones": ["Cartón limpio", "Servilleta usada", "Restos de comida", "Botella de plástico limpia"],
+      "grupos": ["Blanca", "Negra", "Verde"],
+      "correctas": [0, 1, 2, 0],
+      "explicacion": "Blanca: aprovechables limpios. Negra: no aprovechables. Verde: orgánicos aprovechables.",
+      "fuente": "Res. 2184 de 2019"
+    }
+  ]
+}

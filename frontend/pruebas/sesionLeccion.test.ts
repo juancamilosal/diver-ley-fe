@@ -2,22 +2,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Pregunta } from "../src/lib/api.ts";
-import { actual, avance, esCorrecta, nuevaSesion, ordenDe, precision, responder, siguiente, terminada, xp } from "../src/lib/sesionLeccion.ts";
+import { actual, avance, nuevaSesion, precision, responder, siguiente, terminada, xp } from "../src/lib/sesionLeccion.ts";
 
-const p = (id: string, extra: Partial<Pregunta> = {}): Pregunta => ({
+const p = (id: string): Pregunta => ({
   id,
   tipo: "opcion",
   enunciado: id,
   opciones: ["a", "b", "c"],
+  grupos: [],
   correcta: 0,
+  correctas: [],
   explicacion: "",
   fuente: "",
-  ...extra,
 });
+
+// La opción correcta ("a") cambia de lugar al revolver: se busca por el texto.
+const bien = (q: Pregunta) => [q.opciones.indexOf("a")];
+const mal = (q: Pregunta) => [q.opciones.indexOf("b")];
 
 test("sin errores da el XP completo", () => {
   let s = nuevaSesion([p("1"), p("2"), p("3"), p("4"), p("5")]);
-  while (!terminada(s)) s = siguiente(responder(s, { tipo: "opcion", indice: 0 }).estado);
+  while (!terminada(s)) s = siguiente(responder(s, bien(actual(s))).estado);
   assert.equal(xp(s), 20);
   assert.equal(precision(s), 100);
   assert.equal(avance(s), 1);
@@ -25,29 +30,16 @@ test("sin errores da el XP completo", () => {
 
 test("la fallada vuelve al final y no cuenta como acierto al primer intento", () => {
   let s = nuevaSesion([p("1"), p("2")]);
-  let r = responder(s, { tipo: "opcion", indice: 2 });
+  let r = responder(s, mal(actual(s)));
   assert.equal(r.correcta, false);
   s = siguiente(r.estado);
-  s = siguiente(responder(s, { tipo: "opcion", indice: 0 }).estado);
+  s = siguiente(responder(s, bien(actual(s))).estado);
   assert.equal(terminada(s), false);
   assert.equal(actual(s).id, "1");
-  r = responder(s, { tipo: "opcion", indice: 0 });
+  r = responder(s, bien(actual(s)));
   s = siguiente(r.estado);
   assert.equal(terminada(s), true);
   assert.equal(s.aciertosPrimeraVez, 1);
   assert.equal(xp(s), 7); // 5 + 2, sin el bono
   assert.equal(precision(s), 50);
-});
-
-test("ordenar: correcto solo en el orden original; nunca se muestra ya ordenado", () => {
-  const q = p("o", { tipo: "ordenar", opciones: ["x", "y", "z"], correcta: -1 });
-  assert.equal(esCorrecta(q, { tipo: "orden", indices: [0, 1, 2] }), true);
-  assert.equal(esCorrecta(q, { tipo: "orden", indices: [1, 0, 2] }), false);
-  assert.equal(esCorrecta(q, { tipo: "orden", indices: [0, 1] }), false);
-  for (let i = 0; i < 50; i++) assert.notDeepEqual(ordenDe(q), [0, 1, 2]);
-});
-
-test("verdadero o falso no se revuelve", () => {
-  const q = p("v", { tipo: "vf", opciones: ["Verdadero", "Falso"], correcta: 1 });
-  assert.deepEqual(ordenDe(q), [0, 1]);
 });

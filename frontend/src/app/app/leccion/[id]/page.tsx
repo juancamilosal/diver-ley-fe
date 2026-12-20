@@ -2,30 +2,14 @@
 
 import { Award, CircleCheck, CircleX, Flame, Star, Target, X } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Aviso, Barra, Boton, Cargando, Confirmar } from "@/components/ui";
 import { api, type FinLeccion, type LeccionJuego } from "@/lib/api";
-import {
-  actual,
-  avance,
-  nuevaSesion,
-  precision,
-  responder,
-  respuestaCorrecta,
-  siguiente,
-  terminada,
-  type EstadoSesion,
-  type Respuesta,
-} from "@/lib/sesionLeccion";
+import { Respondedor } from "@/components/Respondedor";
+import { completa, infoTipo, respuestaCorrecta, respuestaVacia, type Respuesta } from "@/lib/preguntas";
+import { actual, avance, nuevaSesion, precision, responder, siguiente, terminada, type EstadoSesion } from "@/lib/sesionLeccion";
 
 type Revision = { correcta: boolean } | null;
-
-const titulos = {
-  opcion: "Elige la respuesta correcta",
-  vf: "¿Verdadero o falso?",
-  completar: "Completa la frase",
-  ordenar: "Ordena los pasos",
-};
 
 export default function PantallaLeccion() {
   const { id } = useParams<{ id: string }>();
@@ -33,8 +17,7 @@ export default function PantallaLeccion() {
   const [leccion, setLeccion] = useState<LeccionJuego | null>(null);
   const [error, setError] = useState("");
   const [sesion, setSesion] = useState<EstadoSesion | null>(null);
-  const [eleccion, setEleccion] = useState<number | null>(null);
-  const [orden, setOrden] = useState<number[]>([]);
+  const [respuesta, setRespuesta] = useState<Respuesta>([]);
   const [revision, setRevision] = useState<Revision>(null);
   const [fin, setFin] = useState<FinLeccion | null>(null);
   const [salir, setSalir] = useState(false);
@@ -42,31 +25,30 @@ export default function PantallaLeccion() {
   useEffect(() => {
     api<LeccionJuego>(`/app/lecciones/${id}`)
       .then((l) => {
+        const s = nuevaSesion(l.preguntas);
         setLeccion(l);
-        setSesion(nuevaSesion(l.preguntas));
+        setSesion(s);
+        if (!terminada(s)) setRespuesta(respuestaVacia(actual(s)));
       })
       .catch((e) => setError(e.message));
   }, [id]);
 
   const pregunta = sesion && !terminada(sesion) ? actual(sesion) : null;
-  const opciones = useMemo(() => (pregunta && sesion ? sesion.ordenes[pregunta.id!] : []), [pregunta, sesion]);
-  const lista = pregunta && (pregunta.tipo === "ordenar" ? orden.length === pregunta.opciones.length : eleccion !== null);
+  const lista = !!pregunta && completa(pregunta, respuesta);
 
   const comprobar = useCallback(() => {
     if (!sesion || !pregunta || revision || !lista) return;
-    const r: Respuesta = pregunta.tipo === "ordenar" ? { tipo: "orden", indices: orden } : { tipo: "opcion", indice: eleccion! };
-    const res = responder(sesion, r);
+    const res = responder(sesion, respuesta);
     setSesion(res.estado);
     setRevision({ correcta: res.correcta });
-  }, [sesion, pregunta, revision, lista, orden, eleccion]);
+  }, [sesion, pregunta, revision, lista, respuesta]);
 
   const continuar = useCallback(async () => {
     if (!sesion || !revision) return;
     const s = siguiente(sesion);
     setSesion(s);
     setRevision(null);
-    setEleccion(null);
-    setOrden([]);
+    setRespuesta(terminada(s) ? [] : respuestaVacia(actual(s)));
     if (terminada(s)) {
       try {
         setFin(await api<FinLeccion>(`/app/lecciones/${id}/completar`, { cuerpo: { aciertosPrimeraVez: s.aciertosPrimeraVez } }));
@@ -85,12 +67,15 @@ export default function PantallaLeccion() {
         else comprobar();
         return;
       }
-      const n = Number(e.key);
-      if (!revision && pregunta && pregunta.tipo !== "ordenar" && n >= 1 && n <= opciones.length) setEleccion(opciones[n - 1]);
+      // Los números eligen (o marcan, en selección múltiple) la opción.
+      const n = Number(e.key) - 1;
+      if (revision || !pregunta || !(n >= 0 && n < pregunta.opciones.length)) return;
+      if (pregunta.tipo === "opcion" || pregunta.tipo === "vf") setRespuesta([n]);
+      if (pregunta.tipo === "multiple") setRespuesta((r) => (r.includes(n) ? r.filter((v) => v !== n) : [...r, n]));
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [revision, continuar, comprobar, pregunta, opciones]);
+  }, [revision, continuar, comprobar, pregunta]);
 
   if (error) {
     return (
@@ -124,99 +109,8 @@ export default function PantallaLeccion() {
         {sesion.falladas.includes(p.id!) && !revision && (
           <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-naranja-suave px-3 py-1 text-xs font-semibold text-naranja-oscuro uppercase">Repaso de un error</p>
         )}
-        <p className="text-xs font-semibold tracking-[0.12em] text-verde uppercase">{titulos[p.tipo]}</p>
-
-        {p.tipo === "completar" ? (
-          <p className="mt-3 font-titulo text-2xl leading-relaxed font-bold md:text-[28px]">
-            {p.enunciado.split("___").map((parte, i, partes) => (
-              <span key={i}>
-                {parte}
-                {i < partes.length - 1 && (
-                  <span
-                    className={`mx-1 inline-block min-w-24 border-b-4 px-2 text-center ${
-                      eleccion === null ? "border-borde text-transparent" : revision ? (revision.correcta ? "border-verde text-verde" : "border-naranja text-naranja") : "border-verde text-verde"
-                    }`}
-                  >
-                    {eleccion === null ? "____" : p.opciones[eleccion]}
-                  </span>
-                )}
-              </span>
-            ))}
-          </p>
-        ) : (
-          <h1 className="mt-3 text-2xl leading-snug md:text-[28px]">{p.enunciado}</h1>
-        )}
-
-        <div className="mt-8">
-          {p.tipo === "vf" && (
-            <div className="grid grid-cols-2 gap-4">
-              {opciones.map((i) => (
-                <Opcion key={i} texto={p.opciones[i]} elegida={eleccion === i} revision={revision} esCorrecta={i === p.correcta} grande onClick={() => !revision && setEleccion(i)} />
-              ))}
-            </div>
-          )}
-
-          {p.tipo === "opcion" && (
-            <div className="space-y-3">
-              {opciones.map((i, n) => (
-                <Opcion key={i} numero={n + 1} texto={p.opciones[i]} elegida={eleccion === i} revision={revision} esCorrecta={i === p.correcta} onClick={() => !revision && setEleccion(i)} />
-              ))}
-            </div>
-          )}
-
-          {p.tipo === "completar" && (
-            <div className="flex flex-wrap justify-center gap-3">
-              {opciones.map((i) => (
-                <button
-                  key={i}
-                  disabled={!!revision}
-                  onClick={() => setEleccion(eleccion === i ? null : i)}
-                  className={`boton-relieve rounded-2xl border px-5 py-3 text-lg font-bold ${eleccion === i ? "border-borde bg-gris text-gris-oscuro" : "border-borde bg-white"}`}
-                  style={{ ["--sombra" as string]: "var(--color-borde)" }}
-                >
-                  {p.opciones[i]}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {p.tipo === "ordenar" && (
-            <div>
-              <ol className="min-h-40 space-y-2 rounded-2xl border border-dashed border-borde p-3">
-                {orden.length === 0 && <li className="py-12 text-center text-sm text-gris-oscuro">Toca los pasos en el orden correcto</li>}
-                {orden.map((i, n) => (
-                  <li key={i}>
-                    <button
-                      disabled={!!revision}
-                      onClick={() => setOrden(orden.filter((x) => x !== i))}
-                      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left font-bold ${
-                        revision ? (i === n ? "border-verde bg-verde-suave" : "border-naranja bg-naranja-suave") : "border-verde/40 bg-verde-suave"
-                      }`}
-                    >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-verde text-sm text-white">{n + 1}</span>
-                      {p.opciones[i]}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-4 space-y-2">
-                {opciones
-                  .filter((i) => !orden.includes(i))
-                  .map((i) => (
-                    <button
-                      key={i}
-                      disabled={!!revision}
-                      onClick={() => setOrden([...orden, i])}
-                      className="boton-relieve w-full rounded-2xl border border-borde bg-white px-4 py-3 text-left font-bold"
-                      style={{ ["--sombra" as string]: "var(--color-borde)" }}
-                    >
-                      {p.opciones[i]}
-                    </button>
-                  ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <p className="mb-3 text-xs font-semibold tracking-[0.12em] text-verde uppercase">{infoTipo(p.tipo).instruccion}</p>
+        <Respondedor pregunta={p} valor={respuesta} onCambio={setRespuesta} clave={p} revisada={!!revision} />
       </main>
 
       {/* Barra de abajo: comprobar o resultado */}
@@ -256,49 +150,6 @@ export default function PantallaLeccion() {
         onCerrar={() => setSalir(false)}
       />
     </div>
-  );
-}
-
-function Opcion({
-  texto,
-  numero,
-  elegida,
-  revision,
-  esCorrecta,
-  grande,
-  onClick,
-}: {
-  texto: string;
-  numero?: number;
-  elegida: boolean;
-  revision: Revision;
-  esCorrecta: boolean;
-  grande?: boolean;
-  onClick: () => void;
-}) {
-  let estilo = "border-borde bg-white";
-  let sombra = "var(--color-borde)";
-  if (revision && esCorrecta) {
-    estilo = "border-verde bg-verde-suave text-verde-oscuro";
-    sombra = "var(--color-verde)";
-  } else if (revision && elegida) {
-    estilo = "border-naranja bg-naranja-suave text-naranja-oscuro";
-    sombra = "var(--color-naranja)";
-  } else if (elegida) {
-    estilo = "border-verde bg-verde-suave text-verde-oscuro";
-    sombra = "var(--color-verde)";
-  }
-  return (
-    <button
-      onClick={onClick}
-      disabled={!!revision}
-      aria-pressed={elegida}
-      className={`boton-relieve flex w-full items-center gap-3 rounded-2xl border px-4 text-left font-bold ${grande ? "h-28 justify-center text-xl" : "min-h-14 py-3 text-[17px]"} ${estilo}`}
-      style={{ ["--sombra" as string]: sombra }}
-    >
-      {numero && <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-current/30 text-sm opacity-70">{numero}</span>}
-      {texto}
-    </button>
   );
 }
 

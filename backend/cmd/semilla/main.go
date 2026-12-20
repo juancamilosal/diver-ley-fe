@@ -206,12 +206,12 @@ func sembrar(ctx context.Context, tx pgx.Tx) error {
 		}
 		// Los más constantes ya presentaron la evaluación.
 		if p.constancia >= 0.6 && len(pregEv) > 0 {
-			resp := map[string]int{}
+			resp := map[string]juego.Respuesta{}
 			for _, q := range pregEv {
 				if azar.Float64() < p.constancia {
-					resp[q.ID] = q.Correcta
+					resp[q.ID] = juego.Respuesta{q.Correcta}
 				} else {
-					resp[q.ID] = (q.Correcta + 1) % len(q.Opciones)
+					resp[q.ID] = juego.Respuesta{(q.Correcta + 1) % len(q.Opciones)}
 				}
 			}
 			c := juego.Calificar(pregEv, resp, 70)

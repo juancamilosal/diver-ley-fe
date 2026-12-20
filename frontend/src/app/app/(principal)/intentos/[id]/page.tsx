@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Aviso, Barra, BotonLink, Cargando, Tarjeta } from "@/components/ui";
 import { type Revision } from "@/lib/api";
+import { infoTipo, respuestaCorrecta, respuestaDada } from "@/lib/preguntas";
 import { fechaHora, nombresNivel } from "@/lib/formato";
 import { useDatos } from "@/lib/useDatos";
 
@@ -93,13 +94,13 @@ export default function RevisionIntento() {
               {p.acerto ? <CircleCheck className="mt-0.5 shrink-0 text-verde" /> : <CircleX className="mt-0.5 shrink-0 text-naranja" />}
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-texto-suave">
-                  {i + 1}. {p.tema}
+                  {i + 1}. {p.tema} · {infoTipo(p.tipo).nombre}
                 </p>
                 <p className="font-bold">{p.enunciado}</p>
                 {!p.acerto && (
-                  <p className="mt-2 text-sm text-naranja-oscuro">Tu respuesta: {p.respuesta === null ? "sin responder" : p.opciones[p.respuesta]}</p>
+                  <p className="mt-2 text-sm text-naranja-oscuro">Tu respuesta: {respuestaDada(p, p.respuesta) || "sin responder"}</p>
                 )}
-                <p className="mt-1 text-sm font-bold text-verde-oscuro">Correcta: {p.opciones[p.correcta]}</p>
+                <p className="mt-1 text-sm font-bold text-verde-oscuro">Correcta: {respuestaCorrecta(p)}</p>
                 {p.explicacion && <p className="mt-2 text-sm text-texto-suave">{p.explicacion}</p>}
                 {p.fuente && <p className="mt-1 text-xs font-bold text-texto-suave">📖 {p.fuente}</p>}
               </div>

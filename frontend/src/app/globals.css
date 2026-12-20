@@ -136,3 +136,17 @@ h4 {
     scroll-behavior: auto;
   }
 }
+
+/* Barra que se llena mientras está a la vista una pantalla del celular de la portada. */
+@keyframes llenar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.llenar {
+  transform-origin: left;
+  animation: llenar linear both;
+}

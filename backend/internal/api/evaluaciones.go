@@ -1,8 +1,10 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -65,18 +67,23 @@ func (s *Servidor) evaluaciones(ctx context.Context, empresaID, id string) ([]Ev
 }
 
 func (s *Servidor) preguntasEvaluacion(ctx context.Context, evaluacionID string) ([]juego.PreguntaEvaluacion, error) {
-	filas, err := s.db.Query(ctx, `select id, tema, enunciado, opciones, correcta, explicacion, fuente
+	filas, err := s.db.Query(ctx, `select id, tema, enunciado, opciones, correcta, explicacion, fuente,
+			tipo, correctas, grupos
 		from preguntas_evaluacion where evaluacion_id = $1 order by orden`, evaluacionID)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(filas, func(f pgx.CollectableRow) (juego.PreguntaEvaluacion, error) {
 		var p juego.PreguntaEvaluacion
-		var opciones []byte
-		if err := f.Scan(&p.ID, &p.Tema, &p.Enunciado, &opciones, &p.Correcta, &p.Explicacion, &p.Fuente); err != nil {
+		var opciones, correctas, grupos []byte
+		if err := f.Scan(&p.ID, &p.Tema, &p.Enunciado, &opciones, &p.Correcta, &p.Explicacion, &p.Fuente,
+			&p.Tipo, &correctas, &grupos); err != nil {
 			return p, err
 		}
-		return p, json.Unmarshal(opciones, &p.Opciones)
+		err := errors.Join(json.Unmarshal(opciones, &p.Opciones), json.Unmarshal(correctas, &p.Correctas),
+			json.Unmarshal(grupos, &p.Grupos))
+		p.Normalizar()
+		return p, err
 	})
 }
 
@@ -158,11 +165,7 @@ func (s *Servidor) validarEvaluacion(ctx context.Context, empresaID string, e *E
 	}
 	for i := range e.Preguntas {
 		p := &e.Preguntas[i]
-		p.Tema = strings.TrimSpace(p.Tema)
-		p.Enunciado = strings.TrimSpace(p.Enunciado)
-		for j := range p.Opciones {
-			p.Opciones[j] = strings.TrimSpace(p.Opciones[j])
-		}
+		p.Normalizar()
 		if err := p.Validar(); err != nil {
 			return invalido(fmt.Sprintf("Pregunta %d: %s", i+1, err))
 		}
@@ -175,11 +178,15 @@ func guardarPreguntasEvaluacion(ctx context.Context, tx pgx.Tx, evaluacionID str
 		return err
 	}
 	for i, p := range ps {
+		p.Normalizar()
 		opciones, _ := json.Marshal(p.Opciones)
+		correctas, _ := json.Marshal(p.Correctas)
+		grupos, _ := json.Marshal(p.Grupos)
 		if _, err := tx.Exec(ctx, `insert into preguntas_evaluacion (evaluacion_id, tema, enunciado, opciones,
-			correcta, explicacion, fuente, orden) values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-			evaluacionID, p.Tema, p.Enunciado, opciones, p.Correcta, strings.TrimSpace(p.Explicacion),
-			strings.TrimSpace(p.Fuente), i); err != nil {
+			correcta, explicacion, fuente, orden, tipo, correctas, grupos)
+			values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+			evaluacionID, p.Tema, p.Enunciado, opciones, p.Correcta, p.Explicacion, p.Fuente, i,
+			p.Tipo, correctas, grupos); err != nil {
 			return err
 		}
 	}
@@ -293,6 +300,7 @@ type ResultadoColaborador struct {
 type ResultadoPregunta struct {
 	Enunciado  string `json:"enunciado"`
 	Tema       string `json:"tema"`
+	Tipo       string `json:"tipo"`
 	Aciertos   int    `json:"aciertos"`
 	Respuestas int    `json:"respuestas"`
 }
@@ -335,7 +343,7 @@ func (s *Servidor) resultadosEvaluacion(w http.ResponseWriter, r *http.Request, 
 			return err
 		}
 		var ps []juego.PreguntaEvaluacion
-		resp := map[string]int{}
+		resp := map[string]juego.Respuesta{}
 		_ = json.Unmarshal(pj, &ps)
 		_ = json.Unmarshal(rj, &resp)
 		for _, p := range ps {
@@ -343,10 +351,10 @@ func (s *Servidor) resultadosEvaluacion(w http.ResponseWriter, r *http.Request, 
 			if !ok {
 				i = len(porPregunta)
 				indice[p.Enunciado] = i
-				porPregunta = append(porPregunta, ResultadoPregunta{Enunciado: p.Enunciado, Tema: p.Tema})
+				porPregunta = append(porPregunta, ResultadoPregunta{Enunciado: p.Enunciado, Tema: p.Tema, Tipo: cmp.Or(p.Tipo, juego.TipoOpcion)})
 			}
 			porPregunta[i].Respuestas++
-			if r, ok := resp[p.ID]; ok && r == p.Correcta {
+			if r, ok := resp[p.ID]; ok && p.Acierta(r) {
 				porPregunta[i].Aciertos++
 			}
 		}

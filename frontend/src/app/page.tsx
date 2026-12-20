@@ -18,6 +18,8 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { CelularDemo } from "@/components/CelularDemo";
+import { DemoPreguntas } from "@/components/DemoPreguntas";
 import { Planes } from "@/components/Planes";
 import { BotonLink, Logo } from "@/components/ui";
 
@@ -60,6 +62,9 @@ export default function Inicio() {
             <a href="#funciones" className="transition-colors hover:text-texto">
               Funciones
             </a>
+            <a href="#tipos" className="transition-colors hover:text-texto">
+              Preguntas interactivas
+            </a>
             <a href="#como-funciona" className="transition-colors hover:text-texto">
               Cómo funciona
             </a>
@@ -67,7 +72,7 @@ export default function Inicio() {
               Planes
             </a>
             <a href="#preguntas" className="transition-colors hover:text-texto">
-              Preguntas
+              Dudas
             </a>
           </nav>
           <div className="flex items-center gap-2">
@@ -269,8 +274,39 @@ export default function Inicio() {
           </div>
         </section>
 
+        {/* Tipos de pregunta, para probarlos */}
+        <section id="tipos" className="scroll-mt-16 border-t border-borde bg-fondo py-24">
+          <div className="mx-auto max-w-6xl px-5">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-semibold tracking-[0.14em] text-verde uppercase">Preguntas interactivas</p>
+              <h2 className="mt-3 text-3xl leading-tight md:text-[40px]">Ocho formas de preguntar, todas configurables</h2>
+              <p className="mt-4 text-lg text-texto-suave">
+                Selección múltiple, arrastrar a los espacios, relacionar, clasificar y más. Tú escribes el enunciado, las opciones y la respuesta; la plataforma las revuelve y las califica.
+              </p>
+            </div>
+            <div className="mt-14">
+              <DemoPreguntas />
+            </div>
+          </div>
+        </section>
+
+        {/* La app en el celular */}
+        <section id="app" className="relative scroll-mt-16 overflow-hidden bg-navy-oscuro py-24 text-white">
+          <div className="cuadricula-clara absolute inset-0" />
+          <div className="relative mx-auto max-w-6xl px-5">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold tracking-[0.14em] text-menta uppercase">En el celular y en el computador</p>
+              <h2 className="mt-3 text-3xl leading-tight text-white md:text-[40px]">La capacitación va en el bolsillo de cada persona</h2>
+              <p className="mt-4 text-lg text-white/65">El mismo avance en la app móvil y en la web: cinco minutos al día, desde la obra, la planta o la oficina.</p>
+            </div>
+            <div className="mt-14">
+              <CelularDemo />
+            </div>
+          </div>
+        </section>
+
         {/* Cómo funciona */}
-        <section id="como-funciona" className="scroll-mt-16 border-y border-borde bg-fondo py-24">
+        <section id="como-funciona" className="scroll-mt-16 border-b border-borde bg-fondo py-24">
           <div className="mx-auto max-w-6xl px-5">
             <div className="mx-auto max-w-2xl text-center">
               <p className="text-xs font-semibold tracking-[0.14em] text-verde uppercase">Cómo funciona</p>
@@ -349,7 +385,7 @@ export default function Inicio() {
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-borde bg-borde md:grid-cols-4">
             {[
               ["5 min", "dura una lección"],
-              ["4", "tipos de pregunta"],
+              ["8", "tipos de pregunta"],
               ["7", "temas de ejemplo listos"],
               ["14 días", "de prueba gratis"],
             ].map(([v, e]) => (

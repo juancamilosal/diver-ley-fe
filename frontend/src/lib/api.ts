@@ -1,3 +1,4 @@
+import type { PreguntaConClave, PreguntaVisible, Respuesta } from "./preguntas";
 // Cliente de la API en Go. Todas las rutas van por /api en el mismo
 // dominio (Next las reenvía) y la sesión viaja en una cookie httpOnly.
 
@@ -143,14 +144,12 @@ export interface DetalleColaborador extends Colaborador {
   practicas: { leccion: string; tema: string; aciertos: number; total: number; xp: number; fecha: string }[] | null;
 }
 
-export type TipoPregunta = "opcion" | "vf" | "completar" | "ordenar";
+export type { TipoPregunta } from "./preguntas";
 
-export interface Pregunta {
+/** Pregunta de una lección o de una evaluación (estas llevan el tema). */
+export interface Pregunta extends PreguntaConClave {
   id?: string;
-  tipo: TipoPregunta;
-  enunciado: string;
-  opciones: string[];
-  correcta: number;
+  tema?: string;
   explicacion: string;
   fuente: string;
 }
@@ -175,15 +174,7 @@ export interface Tema {
   lecciones?: Leccion[];
 }
 
-export interface PreguntaEvaluacion {
-  id?: string;
-  tema: string;
-  enunciado: string;
-  opciones: string[];
-  correcta: number;
-  explicacion: string;
-  fuente: string;
-}
+export type PreguntaEvaluacion = Pregunta & { tema: string };
 
 export interface Evaluacion {
   id: string;
@@ -296,7 +287,7 @@ export interface IntentoEnCurso {
   inicio: string;
   vence: string;
   ahora: string;
-  preguntas: { id: string; tema: string; enunciado: string; opciones: string[] }[];
+  preguntas: (PreguntaVisible & { id: string; tema: string })[];
 }
 
 export interface Calificacion {
@@ -316,7 +307,7 @@ export interface Revision {
   xp: number;
   inicio: string;
   fin: string;
-  preguntas: (PreguntaEvaluacion & { id: string; respuesta: number | null; acerto: boolean })[];
+  preguntas: (PreguntaEvaluacion & { id: string; respuesta: Respuesta | null; acerto: boolean })[];
   evaluacion: EvaluacionColaborador | null;
 }
 

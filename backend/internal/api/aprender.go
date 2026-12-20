@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -352,11 +353,14 @@ func (s *Servidor) misEvaluaciones(w http.ResponseWriter, r *http.Request, ses *
 
 // PreguntaIntento es lo que ve el colaborador durante la evaluación: sin
 // la respuesta correcta.
+// PreguntaIntento es la pregunta como la ve quien presenta: sin la clave.
 type PreguntaIntento struct {
 	ID        string   `json:"id"`
+	Tipo      string   `json:"tipo"`
 	Tema      string   `json:"tema"`
 	Enunciado string   `json:"enunciado"`
 	Opciones  []string `json:"opciones"`
+	Grupos    []string `json:"grupos"`
 }
 
 func (s *Servidor) iniciarEvaluacion(w http.ResponseWriter, r *http.Request, ses *auth.Sesion) error {
@@ -392,17 +396,7 @@ func (s *Servidor) iniciarEvaluacion(w http.ResponseWriter, r *http.Request, ses
 		// intento para calificarlo y revisarlo después.
 		rand.Shuffle(len(ps), func(i, j int) { ps[i], ps[j] = ps[j], ps[i] })
 		for k := range ps {
-			p := &ps[k]
-			orden := rand.Perm(len(p.Opciones))
-			opciones := make([]string, len(orden))
-			correcta := 0
-			for nuevo, viejo := range orden {
-				opciones[nuevo] = p.Opciones[viejo]
-				if viejo == p.Correcta {
-					correcta = nuevo
-				}
-			}
-			p.Opciones, p.Correcta = opciones, correcta
+			ps[k] = ps[k].Presentar(rand.Perm)
 		}
 		copia, _ := json.Marshal(ps)
 		if err := s.db.QueryRow(ctx, `insert into intentos (usuario_id, evaluacion_id, preguntas, total, inicio)
@@ -424,7 +418,11 @@ func (s *Servidor) iniciarEvaluacion(w http.ResponseWriter, r *http.Request, ses
 	}
 	visibles := make([]PreguntaIntento, len(ps))
 	for i, p := range ps {
-		visibles[i] = PreguntaIntento{ID: p.ID, Tema: p.Tema, Enunciado: p.Enunciado, Opciones: p.Opciones}
+		visibles[i] = PreguntaIntento{ID: p.ID, Tipo: cmp.Or(p.Tipo, juego.TipoOpcion), Tema: p.Tema,
+			Enunciado: p.Enunciado, Opciones: p.Opciones, Grupos: p.Grupos}
+		if visibles[i].Grupos == nil {
+			visibles[i].Grupos = []string{}
+		}
 	}
 	responder(w, http.StatusOK, map[string]any{
 		"intentoId":  intentoID,
@@ -438,7 +436,7 @@ func (s *Servidor) iniciarEvaluacion(w http.ResponseWriter, r *http.Request, ses
 }
 
 // calificarIntento cierra el intento con las respuestas dadas.
-func (s *Servidor) calificarIntento(ctx context.Context, usuarioID, intentoID string, respuestas map[string]int) (juego.Calificacion, error) {
+func (s *Servidor) calificarIntento(ctx context.Context, usuarioID, intentoID string, respuestas map[string]juego.Respuesta) (juego.Calificacion, error) {
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return juego.Calificacion{}, err
@@ -464,7 +462,7 @@ func (s *Servidor) calificarIntento(ctx context.Context, usuarioID, intentoID st
 		return juego.Calificacion{}, err
 	}
 	if respuestas == nil {
-		respuestas = map[string]int{}
+		respuestas = map[string]juego.Respuesta{}
 	}
 	c := juego.Calificar(ps, respuestas, minimo)
 	xp := juego.XPEvaluacion(c.Aciertos, c.Aprobado)
@@ -481,7 +479,7 @@ func (s *Servidor) calificarIntento(ctx context.Context, usuarioID, intentoID st
 
 func (s *Servidor) enviarIntento(w http.ResponseWriter, r *http.Request, ses *auth.Sesion) error {
 	var p struct {
-		Respuestas map[string]int `json:"respuestas"`
+		Respuestas map[string]juego.Respuesta `json:"respuestas"`
 	}
 	if err := leer(r, &p); err != nil {
 		return err
@@ -496,8 +494,8 @@ func (s *Servidor) enviarIntento(w http.ResponseWriter, r *http.Request, ses *au
 // la correcta, la explicación y la norma.
 type PreguntaRevision struct {
 	juego.PreguntaEvaluacion
-	Respuesta *int `json:"respuesta"`
-	Acerto    bool `json:"acerto"`
+	Respuesta juego.Respuesta `json:"respuesta"`
+	Acerto    bool            `json:"acerto"`
 }
 
 func (s *Servidor) verIntento(w http.ResponseWriter, r *http.Request, ses *auth.Sesion) error {
@@ -522,16 +520,25 @@ func (s *Servidor) verIntento(w http.ResponseWriter, r *http.Request, ses *auth.
 		return fallo(http.StatusConflict, "El intento sigue en curso")
 	}
 	var ps []juego.PreguntaEvaluacion
-	resp := map[string]int{}
+	resp := map[string]juego.Respuesta{}
 	_ = json.Unmarshal(pj, &ps)
 	_ = json.Unmarshal(rj, &resp)
 	c := juego.Calificar(ps, resp, minimo)
 	revision := make([]PreguntaRevision, len(ps))
 	for i, p := range ps {
+		if p.Tipo == "" {
+			p.Tipo = juego.TipoOpcion
+		}
+		if p.Correctas == nil {
+			p.Correctas = []int{}
+		}
+		if p.Grupos == nil {
+			p.Grupos = []string{}
+		}
 		revision[i] = PreguntaRevision{PreguntaEvaluacion: p}
 		if r, ok := resp[p.ID]; ok {
-			revision[i].Respuesta = &r
-			revision[i].Acerto = r == p.Correcta
+			revision[i].Respuesta = r
+			revision[i].Acerto = p.Acierta(r)
 		}
 	}
 	es, err := s.evaluacionesColaborador(ctx, ses, evaluacionID)

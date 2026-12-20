@@ -9,12 +9,16 @@ package plantilla
 import (
 	_ "embed"
 	"encoding/json"
+	"fmt"
 
 	"github.com/juancamilosal/diver-ley-fe/backend/internal/juego"
 )
 
 //go:embed unidades.json
 var unidadesJSON []byte
+
+//go:embed interactivas.json
+var interactivasJSON []byte
 
 //go:embed simulacro.json
 var simulacroJSON []byte
@@ -90,7 +94,40 @@ func Temas() ([]Tema, error) {
 		}
 		temas = append(temas, t)
 	}
-	return temas, nil
+	return temas, agregarInteractivas(temas)
+}
+
+// agregarInteractivas pone al final de su lección las preguntas de los
+// tipos que solo tiene la web.
+func agregarInteractivas(temas []Tema) error {
+	var datos struct {
+		Preguntas []struct {
+			Tema    string `json:"tema"`
+			Leccion string `json:"leccion"`
+			juego.Pregunta
+		} `json:"preguntas"`
+	}
+	if err := json.Unmarshal(interactivasJSON, &datos); err != nil {
+		return err
+	}
+	for _, p := range datos.Preguntas {
+		puesta := false
+		for i := range temas {
+			for j := range temas[i].Lecciones {
+				if temas[i].Titulo == p.Tema && temas[i].Lecciones[j].Titulo == p.Leccion {
+					q := p.Pregunta
+					q.Tema = ""
+					q.Normalizar()
+					temas[i].Lecciones[j].Preguntas = append(temas[i].Lecciones[j].Preguntas, q)
+					puesta = true
+				}
+			}
+		}
+		if !puesta {
+			return fmt.Errorf("interactivas.json: no existe la lección %q de %q", p.Leccion, p.Tema)
+		}
+	}
+	return nil
 }
 
 // Evaluacion de ejemplo, armada con las preguntas del simulacro de auditoría.
@@ -120,6 +157,7 @@ func EvaluacionEjemplo() (Evaluacion, error) {
 	}
 	for _, p := range datos.Preguntas {
 		ev.Preguntas = append(ev.Preguntas, juego.PreguntaEvaluacion{
+			Tipo:        juego.TipoOpcion,
 			Tema:        p.Tema,
 			Enunciado:   p.Pregunta,
 			Opciones:    p.Opciones,
