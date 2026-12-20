@@ -266,6 +266,8 @@ type Usuario struct {
 	Cargo     string       `json:"cargo"`
 	Area      string       `json:"area"`
 	Empresa   EmpresaCorta `json:"empresa"`
+	// ClaveProvisional: se la puso otra persona; debe crear la suya al ingresar.
+	ClaveProvisional bool `json:"claveProvisional"`
 }
 
 type EmpresaCorta struct {
@@ -279,12 +281,12 @@ type EmpresaCorta struct {
 func (s *Servidor) usuarioActual(ctx context.Context, id string) (Usuario, error) {
 	var u Usuario
 	var fin *time.Time
-	err := s.db.QueryRow(ctx, `select u.id, u.rol, u.nombre, u.email, u.documento, u.cargo, u.area,
+	err := s.db.QueryRow(ctx, `select u.id, u.rol, u.nombre, u.email, u.documento, u.cargo, u.area, u.clave_provisional,
 			e.id, e.razon_social, e.codigo, s.fin
 		from usuarios u
 		join empresas e on e.id = u.empresa_id
 		left join suscripciones s on s.empresa_id = e.id
-		where u.id = $1`, id).Scan(&u.ID, &u.Rol, &u.Nombre, &u.Email, &u.Documento, &u.Cargo, &u.Area,
+		where u.id = $1`, id).Scan(&u.ID, &u.Rol, &u.Nombre, &u.Email, &u.Documento, &u.Cargo, &u.Area, &u.ClaveProvisional,
 		&u.Empresa.ID, &u.Empresa.RazonSocial, &u.Empresa.Codigo, &fin)
 	u.Empresa.Vigente = fin != nil && s.ahora().Before(*fin)
 	return u, err
@@ -399,20 +401,25 @@ func (s *Servidor) cambiarClave(w http.ResponseWriter, r *http.Request, ses *aut
 		return err
 	}
 	var hash string
-	if err := s.db.QueryRow(r.Context(), `select clave_hash from usuarios where id = $1`, ses.UsuarioID).Scan(&hash); err != nil {
+	var provisional bool
+	if err := s.db.QueryRow(r.Context(), `select clave_hash, clave_provisional from usuarios where id = $1`, ses.UsuarioID).Scan(&hash, &provisional); err != nil {
 		return err
 	}
-	if !auth.ClaveCorrecta(hash, p.Actual) {
+	// Con la contraseña provisional no se pide la actual: acaba de ingresar con ella.
+	if !provisional && !auth.ClaveCorrecta(hash, p.Actual) {
 		return invalido("La contraseña actual no es correcta")
 	}
 	if err := validarClave(p.Nueva); err != nil {
 		return err
 	}
+	if auth.ClaveCorrecta(hash, p.Nueva) {
+		return invalido("Elige una contraseña distinta a la que tienes ahora")
+	}
 	nuevo, err := auth.HashClave(p.Nueva)
 	if err != nil {
 		return err
 	}
-	if _, err := s.db.Exec(r.Context(), `update usuarios set clave_hash = $1 where id = $2`, nuevo, ses.UsuarioID); err != nil {
+	if _, err := s.db.Exec(r.Context(), `update usuarios set clave_hash = $1, clave_provisional = false where id = $2`, nuevo, ses.UsuarioID); err != nil {
 		return err
 	}
 	responder(w, http.StatusOK, map[string]bool{"ok": true})

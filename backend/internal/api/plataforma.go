@@ -427,8 +427,8 @@ func (s *Servidor) plataformaCrearEmpresa(w http.ResponseWriter, r *http.Request
 	if err := insertarPagoManual(ctx, tx, empresaID, plan.ID, &p.Suscripcion); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(ctx, `insert into usuarios (empresa_id, rol, nombre, email, documento, cargo, area, clave_hash)
-		values ($1, 'admin', $2, $3, $4, $5, $6, $7)`,
+	if _, err := tx.Exec(ctx, `insert into usuarios (empresa_id, rol, nombre, email, documento, cargo, area, clave_hash, clave_provisional)
+		values ($1, 'admin', $2, $3, $4, $5, $6, $7, true)`,
 		empresaID, p.Admin.Nombre, email, documento, p.Admin.Cargo, p.Admin.Area, hash); err != nil {
 		return err
 	}
@@ -583,8 +583,8 @@ func (s *Servidor) plataformaCrearUsuario(w http.ResponseWriter, r *http.Request
 		return err
 	}
 	var id string
-	if err := s.db.QueryRow(ctx, `insert into usuarios (empresa_id, rol, nombre, email, documento, cargo, area, clave_hash)
-		values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+	if err := s.db.QueryRow(ctx, `insert into usuarios (empresa_id, rol, nombre, email, documento, cargo, area, clave_hash, clave_provisional)
+		values ($1, $2, $3, $4, $5, $6, $7, $8, true) returning id`,
 		empresaID, d.Rol, d.Nombre, email, documento, d.Cargo, d.Area, hash).Scan(&id); err != nil {
 		return err
 	}
@@ -645,7 +645,7 @@ func (s *Servidor) plataformaEditarUsuario(w http.ResponseWriter, r *http.Reques
 		if err != nil {
 			return err
 		}
-		if _, err := s.db.Exec(ctx, `update usuarios set clave_hash = $1 where id = $2`, hash, id); err != nil {
+		if _, err := s.db.Exec(ctx, `update usuarios set clave_hash = $1, clave_provisional = true where id = $2`, hash, id); err != nil {
 			return err
 		}
 	}
@@ -692,7 +692,7 @@ func (s *Servidor) plataformaClave(w http.ResponseWriter, r *http.Request, _ *au
 	if err != nil {
 		return err
 	}
-	tag, err := s.db.Exec(r.Context(), `update usuarios set clave_hash = $1 where id = $2`, hash, r.PathValue("id"))
+	tag, err := s.db.Exec(r.Context(), `update usuarios set clave_hash = $1, clave_provisional = true where id = $2`, hash, r.PathValue("id"))
 	if err != nil {
 		return err
 	}

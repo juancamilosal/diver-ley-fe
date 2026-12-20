@@ -252,3 +252,7 @@ La web se instala como app desde el navegador (PWA): queda con su ícono, abre a
 - Al cerrar sesión se borran los datos guardados en el dispositivo.
 - Al cambiar `sw.js` de forma que las copias viejas no sirvan, se sube `VERSION`.
 - En el celular, el colaborador navega con la barra de abajo (Aprender, Evaluaciones, Liga y Perfil), igual que en la app móvil.
+
+## Contraseña provisional
+
+La contraseña que pone el administrador al crear un colaborador (o al restablecerla), y la que pone el dueño de la plataforma a cualquier usuario, es **provisional** (`usuarios.clave_provisional`, migración 005). Al ingresar, la persona ve "Crea tu propia contraseña" (`components/CrearClave.tsx`) y no puede seguir hasta crearla. En ese paso no se pide la contraseña actual y la nueva debe ser distinta. Después, cambiarla desde el perfil sí pide la actual.

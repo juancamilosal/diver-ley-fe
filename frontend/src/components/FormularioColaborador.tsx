@@ -66,7 +66,7 @@ export function FormularioColaborador({
         </div>
       )}
       {!colaborador && (
-        <p className="text-sm text-texto-suave sm:col-span-2">Al guardar se genera una contraseña temporal para entregársela.</p>
+        <p className="text-sm text-texto-suave sm:col-span-2">Al guardar se genera una contraseña provisional para entregársela. Al ingresar la primera vez, creará la suya.</p>
       )}
       {error && (
         <div className="sm:col-span-2">
@@ -94,7 +94,7 @@ export function ClaveEntregada({ nombre, documento, clave, onListo }: { nombre: 
   return (
     <div>
       <p className="text-texto-suave">
-        Entrégale estos datos a <b className="text-texto">{nombre}</b>. La contraseña no se vuelve a mostrar.
+        Entrégale estos datos a <b className="text-texto">{nombre}</b>. La contraseña es provisional: al ingresar, creará la suya. No se vuelve a mostrar.
       </p>
       <dl className="mt-4 divide-y divide-gris rounded-2xl border border-borde">
         {[

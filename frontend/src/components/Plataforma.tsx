@@ -283,7 +283,7 @@ export function CamposUsuario({ datos, onCambio, nuevo, conRol = true }: { datos
         autoComplete="off"
         value={datos.clave}
         onChange={c("clave")}
-        ayuda={nuevo ? "Si la dejas vacía, se genera una temporal." : "Déjala vacía para no cambiarla."}
+        ayuda={nuevo ? "Si la dejas vacía, se genera una provisional." : "Déjala vacía para no cambiarla."}
         className="sm:col-span-2"
       />
       {!nuevo && (
@@ -295,13 +295,13 @@ export function CamposUsuario({ datos, onCambio, nuevo, conRol = true }: { datos
   );
 }
 
-/** Muestra una contraseña temporal para entregarla. */
+/** Muestra una contraseña provisional para entregarla. */
 export function ModalClave({ clave, nombre, onCerrar, extra }: { clave: string | null; nombre: string; onCerrar: () => void; extra?: ReactNode }) {
   const [copiada, setCopiada] = useState(false);
   return (
-    <Modal abierto={clave !== null} onCerrar={onCerrar} titulo="Contraseña temporal" ancho="max-w-md">
+    <Modal abierto={clave !== null} onCerrar={onCerrar} titulo="Contraseña provisional" ancho="max-w-md">
       <p className="text-[15px] text-texto-suave">
-        Entrégale esta contraseña a <strong className="text-texto">{nombre}</strong>. No se vuelve a mostrar.
+        Entrégale esta contraseña a <strong className="text-texto">{nombre}</strong>. Es provisional: al ingresar, creará la suya. No se vuelve a mostrar.
       </p>
       <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-borde bg-fondo px-4 py-3">
         <code className="font-titulo text-xl font-bold tracking-wider">{clave}</code>
@@ -448,7 +448,7 @@ export function AccionesUsuario({
       <button onClick={() => setEditar(true)} className={boton} aria-label={`Editar a ${usuario.nombre}`} title="Editar">
         <Pencil size={16} />
       </button>
-      <button onClick={nuevaClave} disabled={ocupado} className={boton} aria-label={`Nueva contraseña para ${usuario.nombre}`} title="Generar contraseña temporal">
+      <button onClick={nuevaClave} disabled={ocupado} className={boton} aria-label={`Nueva contraseña para ${usuario.nombre}`} title="Generar contraseña provisional">
         <KeyRound size={16} />
       </button>
       <button onClick={() => setBorrar(true)} className={`${boton} hover:!bg-naranja-suave hover:!text-naranja-oscuro`} aria-label={`Eliminar a ${usuario.nombre}`} title="Eliminar">

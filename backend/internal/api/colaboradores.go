@@ -182,8 +182,8 @@ func (s *Servidor) crearColaborador(w http.ResponseWriter, r *http.Request, ses 
 		return err
 	}
 	var id string
-	err = s.db.QueryRow(ctx, `insert into usuarios (empresa_id, rol, nombre, documento, email, cargo, area, clave_hash)
-		values ($1, 'colaborador', $2, $3, $4, $5, $6, $7) returning id`,
+	err = s.db.QueryRow(ctx, `insert into usuarios (empresa_id, rol, nombre, documento, email, cargo, area, clave_hash, clave_provisional)
+		values ($1, 'colaborador', $2, $3, $4, $5, $6, $7, true) returning id`,
 		ses.EmpresaID, d.Nombre, d.Documento, email, d.Cargo, d.Area, hash).Scan(&id)
 	if err != nil {
 		return err
@@ -364,7 +364,7 @@ func (s *Servidor) restablecerClave(w http.ResponseWriter, r *http.Request, ses 
 	if err != nil {
 		return err
 	}
-	tag, err := s.db.Exec(r.Context(), `update usuarios set clave_hash = $1 where id::text = $2
+	tag, err := s.db.Exec(r.Context(), `update usuarios set clave_hash = $1, clave_provisional = true where id::text = $2
 		and empresa_id = $3 and rol = 'colaborador'`, hash, r.PathValue("id"), ses.EmpresaID)
 	if err != nil {
 		return err

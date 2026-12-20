@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, type Rol, type Usuario } from "@/lib/api";
 import { borrarDatosGuardados } from "@/lib/pendientes";
+import { CrearClave } from "./CrearClave";
 import { Cargando } from "./ui";
 
 const Contexto = createContext<{ usuario: Usuario; recargar: () => void } | null>(null);
@@ -33,6 +34,7 @@ export function ConSesion({ rol, children }: { rol: Rol; children: ReactNode }) 
   }, [rol, router, version]);
 
   if (!usuario) return <Cargando />;
+  if (usuario.claveProvisional) return <CrearClave usuario={usuario} onListo={() => setVersion((v) => v + 1)} />;
   return <Contexto.Provider value={{ usuario, recargar: () => setVersion((v) => v + 1) }}>{children}</Contexto.Provider>;
 }
 

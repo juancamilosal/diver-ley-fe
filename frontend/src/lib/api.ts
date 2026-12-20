@@ -49,6 +49,8 @@ export interface Usuario {
   cargo: string;
   area: string;
   empresa: { id: string; razonSocial: string; codigo: string; vigente: boolean };
+  /** La contraseña se la puso otra persona: crea la suya al ingresar. */
+  claveProvisional: boolean;
 }
 
 export interface Plan {

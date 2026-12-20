@@ -140,6 +140,28 @@ func TestFlujoCompleto(t *testing.T) {
 		"codigo": strings.ToLower(codigo), "documento": "1020304050", "clave": clave})
 	colab := &cliente{t: t, base: anonimo.base, token: datos["token"].(string)}
 
+	// La contraseña que puso el administrador es provisional: crea la suya sin la actual.
+	if yo := colab.debe(200, "GET", "/yo", nil); yo["claveProvisional"] != true {
+		t.Fatalf("debería tener contraseña provisional: %v", yo)
+	}
+	colab.debe(400, "PUT", "/yo/clave", map[string]any{"nueva": "corta"})
+	colab.debe(400, "PUT", "/yo/clave", map[string]any{"nueva": clave})
+	colab.debe(200, "PUT", "/yo/clave", map[string]any{"nueva": "mi-clave-propia"})
+	if yo := colab.debe(200, "GET", "/yo", nil); yo["claveProvisional"] != false {
+		t.Fatalf("ya creó su contraseña: %v", yo)
+	}
+	// Desde ahí sí se pide la actual.
+	colab.debe(400, "PUT", "/yo/clave", map[string]any{"nueva": "otra-clave-mas"})
+	colab.debe(400, "PUT", "/yo/clave", map[string]any{"actual": "mala", "nueva": "otra-clave-mas"})
+	anonimo.debe(401, "POST", "/auth/ingresar-codigo", map[string]any{"codigo": codigo, "documento": "1020304050", "clave": clave})
+	anonimo.debe(200, "POST", "/auth/ingresar-codigo", map[string]any{"codigo": codigo, "documento": "1020304050", "clave": "mi-clave-propia"})
+	// Si el administrador la restablece, vuelve a ser provisional.
+	admin.debe(200, "POST", "/admin/colaboradores/"+colabID+"/clave", nil)
+	if yo := colab.debe(200, "GET", "/yo", nil); yo["claveProvisional"] != true {
+		t.Fatalf("restablecida debería ser provisional: %v", yo)
+	}
+	colab.debe(200, "PUT", "/yo/clave", map[string]any{"nueva": "mi-clave-propia"})
+
 	// Permisos por rol.
 	colab.debe(403, "GET", "/admin/colaboradores", nil)
 	admin.debe(403, "GET", "/app/ruta", nil)
