@@ -40,9 +40,18 @@ func TestTemasDeEjemplo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	tiposSimulacro := map[string]int{}
 	for _, p := range ev.Preguntas {
 		if err := p.Validar(); err != nil {
-			t.Errorf("simulacro: %v", err)
+			t.Errorf("simulacro: %q: %v", p.Enunciado, err)
 		}
+		if p.Tema == "" {
+			t.Errorf("simulacro: %q no tiene tema", p.Enunciado)
+		}
+		tiposSimulacro[p.Tipo]++
+	}
+	// El simulacro trae los 8 tipos de pregunta.
+	if len(ev.Preguntas) != 23 || len(tiposSimulacro) != 8 {
+		t.Fatalf("simulacro: %d preguntas de %d tipos: %v", len(ev.Preguntas), len(tiposSimulacro), tiposSimulacro)
 	}
 }

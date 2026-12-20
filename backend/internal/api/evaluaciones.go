@@ -384,7 +384,7 @@ func (s *Servidor) importarEvaluacionEjemplo(w http.ResponseWriter, r *http.Requ
 	}
 	defer tx.Rollback(ctx)
 	id, err := CrearEvaluacion(ctx, tx, ses.EmpresaID, Evaluacion{
-		Titulo: ej.Titulo, Descripcion: ej.Descripcion, DuracionMin: 10, PuntajeMinimo: 70,
+		Titulo: ej.Titulo, Descripcion: ej.Descripcion, DuracionMin: 15, PuntajeMinimo: 70,
 		IntentosMax: 2, Preguntas: ej.Preguntas,
 	})
 	if err != nil {

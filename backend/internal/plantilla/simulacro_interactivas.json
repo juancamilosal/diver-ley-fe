@@ -1,0 +1,93 @@
+{
+  "nota": "Versión de la web del simulacro de ejemplo: cambia algunas preguntas de simulacro.json (que es el mismo de la app móvil) por otros tipos, con los mismos datos y fuentes. Con \"reemplaza\" toma el lugar de esa pregunta; con \"despues\" se agrega a continuación. Son de ejemplo: las debe revisar un profesional SST con licencia.",
+  "preguntas": [
+    {
+      "reemplaza": "a04",
+      "tema": "SG-SST",
+      "tipo": "vf",
+      "enunciado": "Los elementos de protección personal los paga el trabajador de su salario.",
+      "correcta": 1,
+      "explicacion": "Falso. El empleador suministra los elementos de protección personal sin costo para el trabajador.",
+      "fuente": "Decreto 1072 de 2015, art. 2.2.4.6.24"
+    },
+    {
+      "reemplaza": "a10",
+      "tema": "Trabajo en alturas",
+      "tipo": "multiple",
+      "enunciado": "Antes de que su cuadrilla trabaje en la cubierta, ¿qué debe estar listo? Marque todo lo que aplique.",
+      "opciones": ["El permiso de trabajo en alturas firmado", "Los equipos contra caídas inspeccionados", "El certificado de alturas vigente de cada trabajador", "Que la tarea dure menos de una hora"],
+      "correctas": [0, 1, 2],
+      "explicacion": "El permiso, la inspección de equipos y la formación vigente van antes de cualquier exposición al riesgo de caída, sin importar cuánto dure la tarea.",
+      "fuente": "Res. 4272 de 2021"
+    },
+    {
+      "reemplaza": "a11",
+      "tema": "Accidentes e incidentes",
+      "tipo": "completar",
+      "enunciado": "Un trabajador se fracturó la mano hoy. El accidente se reporta a la ARL y a la EPS dentro de los ___ días hábiles siguientes.",
+      "opciones": ["dos", "cinco", "quince", "treinta"],
+      "correcta": 0,
+      "explicacion": "El accidente se reporta a la ARL y a la EPS dentro de los dos días hábiles siguientes.",
+      "fuente": "Decreto 1295 de 1994, art. 62; Res. 156 de 2005"
+    },
+    {
+      "reemplaza": "a12",
+      "tema": "Accidentes e incidentes",
+      "tipo": "multiple",
+      "enunciado": "¿Quiénes deben participar en la investigación del accidente? Marque todos los que apliquen.",
+      "opciones": ["El jefe inmediato del trabajador", "El COPASST o el vigía", "El responsable del SG-SST", "El cliente de la obra", "Solo el trabajador accidentado"],
+      "correctas": [0, 1, 2],
+      "explicacion": "El equipo investigador mínimo incluye al jefe inmediato, al COPASST o vigía y al responsable del SG-SST.",
+      "fuente": "Res. 1401 de 2007, art. 7"
+    },
+    {
+      "reemplaza": "a15",
+      "tema": "Estándares mínimos",
+      "tipo": "arrastrar",
+      "enunciado": "Si la autoevaluación de estándares mínimos da menos del ___ %, la valoración es ___ y exige un plan de mejoramiento inmediato.",
+      "opciones": ["60", "crítica", "85", "aceptable"],
+      "correctas": [0, 1],
+      "explicacion": "Por debajo del 60 % la valoración es crítica: exige plan de mejoramiento inmediato y seguimiento.",
+      "fuente": "Res. 0312 de 2019, art. 28"
+    },
+    {
+      "despues": "a16",
+      "tema": "SG-SST",
+      "tipo": "emparejar",
+      "enunciado": "Relacione cada tema con la norma que lo regula.",
+      "opciones": ["Estándares mínimos del SG-SST", "Trabajo en alturas", "Investigación de accidentes e incidentes", "Código de colores de residuos"],
+      "grupos": ["Res. 0312 de 2019", "Res. 4272 de 2021", "Res. 1401 de 2007", "Res. 2184 de 2019"],
+      "explicacion": "Cada resolución desarrolla un tema puntual del sistema de gestión.",
+      "fuente": "Res. 0312 de 2019; Res. 4272 de 2021; Res. 1401 de 2007; Res. 2184 de 2019"
+    },
+    {
+      "reemplaza": "a19",
+      "tema": "Ambiente",
+      "tipo": "clasificar",
+      "enunciado": "Lleve cada residuo a su caneca según el código de colores.",
+      "opciones": ["Hoja de papel limpia", "Cáscaras de fruta", "Servilleta usada", "Lata de aluminio limpia", "Restos de comida"],
+      "grupos": ["Blanca", "Negra", "Verde"],
+      "correctas": [0, 2, 1, 0, 2],
+      "explicacion": "Blanca: aprovechables limpios. Negra: no aprovechables. Verde: orgánicos aprovechables.",
+      "fuente": "Res. 2184 de 2019"
+    },
+    {
+      "reemplaza": "a21",
+      "tema": "Emergencias",
+      "tipo": "vf",
+      "enunciado": "Una sirena continua significa evacuación: se sale por la ruta señalizada al punto de encuentro.",
+      "correcta": 0,
+      "explicacion": "Verdadero. Sirena intermitente es alerta; sirena continua es evacuación.",
+      "fuente": "PR-SST-004 v3, numeral 5.1"
+    },
+    {
+      "reemplaza": "a22",
+      "tema": "Ambiente",
+      "tipo": "ordenar",
+      "enunciado": "Hay un derrame pequeño de ACPM en su frente de obra. Ordene los pasos.",
+      "opciones": ["Detener la fuente si es seguro", "Contener con el kit antiderrames", "Recoger el material contaminado", "Disponerlo como residuo peligroso (RESPEL)"],
+      "explicacion": "Detener y contener evita que el combustible llegue al suelo o al alcantarillado. Lo que se recoge queda contaminado y se maneja como RESPEL.",
+      "fuente": "Plan de manejo ambiental de la obra; Decreto 1076 de 2015"
+    }
+  ]
+}

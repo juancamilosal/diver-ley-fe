@@ -178,6 +178,10 @@ la de una empresa no sirve en `/api/plataforma`. Tabla: `administradores_platafo
   - Las reglas están en `backend/internal/juego` y en `frontend/src/lib/preguntas.ts`; la
     migración es `002_tipos_de_pregunta.sql`.
   - Los temas de ejemplo traen una pregunta de cada tipo nuevo (`plantilla/interactivas.json`).
+  - El simulacro de ejemplo ("Simulacro de auditoría SST") mezcla los ocho tipos: 23 preguntas
+    y 15 minutos. Toma `simulacro.json` de la app móvil (sin cambios) y le aplica
+    `plantilla/simulacro_interactivas.json`, donde cada pregunta dice a cuál `reemplaza` o
+    `despues` de cuál va. Las empresas que ya lo importaron conservan el anterior.
   - **La app móvil todavía no muestra los cuatro tipos nuevos.**
 - **Página de inicio:** demostración para responder los ocho tipos (`DemoPreguntas`) y un
   celular con las pantallas de la app, que cambian solas o al tocarlas (`CelularDemo`).

@@ -118,7 +118,7 @@ func sembrar(ctx context.Context, tx pgx.Tx) error {
 	}
 	limite := ahora.AddDate(0, 0, 12).Format("2006-01-02")
 	evID, err := api.CrearEvaluacion(ctx, tx, empresaID, api.Evaluacion{
-		Titulo: ev.Titulo, Descripcion: ev.Descripcion, DuracionMin: 10, PuntajeMinimo: 70,
+		Titulo: ev.Titulo, Descripcion: ev.Descripcion, DuracionMin: 15, PuntajeMinimo: 70,
 		IntentosMax: 2, FechaLimite: &limite, Publicada: true, Preguntas: ev.Preguntas,
 	})
 	if err != nil {

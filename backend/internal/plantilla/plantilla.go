@@ -137,9 +137,15 @@ type Evaluacion struct {
 	Preguntas   []juego.PreguntaEvaluacion
 }
 
+//go:embed simulacro_interactivas.json
+var simulacroInteractivasJSON []byte
+
+// EvaluacionEjemplo arma el simulacro con las preguntas de la app móvil y
+// cambia algunas por los otros tipos de pregunta, para que tenga de todos.
 func EvaluacionEjemplo() (Evaluacion, error) {
 	var datos struct {
 		Preguntas []struct {
+			ID          string   `json:"id"`
 			Tema        string   `json:"tema"`
 			Pregunta    string   `json:"pregunta"`
 			Opciones    []string `json:"opciones"`
@@ -151,20 +157,57 @@ func EvaluacionEjemplo() (Evaluacion, error) {
 	if err := json.Unmarshal(simulacroJSON, &datos); err != nil {
 		return Evaluacion{}, err
 	}
+	var web struct {
+		Preguntas []struct {
+			Reemplaza string `json:"reemplaza"`
+			Despues   string `json:"despues"`
+			juego.Pregunta
+		} `json:"preguntas"`
+	}
+	if err := json.Unmarshal(simulacroInteractivasJSON, &web); err != nil {
+		return Evaluacion{}, err
+	}
+	reemplazos := map[string]juego.PreguntaEvaluacion{}
+	despues := map[string][]juego.PreguntaEvaluacion{}
+	for _, w := range web.Preguntas {
+		q := w.Pregunta
+		q.Normalizar()
+		switch {
+		case w.Reemplaza != "":
+			reemplazos[w.Reemplaza] = q
+		case w.Despues != "":
+			despues[w.Despues] = append(despues[w.Despues], q)
+		default:
+			return Evaluacion{}, fmt.Errorf("simulacro_interactivas.json: %q no dice dónde va", q.Enunciado)
+		}
+	}
 	ev := Evaluacion{
 		Titulo:      "Simulacro de auditoría SST",
-		Descripcion: "Preguntas como las haría un auditor. Sin pistas y con tiempo.",
+		Descripcion: "Preguntas como las haría un auditor, de varios tipos. Sin pistas y con tiempo.",
 	}
+	usadas := 0
 	for _, p := range datos.Preguntas {
-		ev.Preguntas = append(ev.Preguntas, juego.PreguntaEvaluacion{
-			Tipo:        juego.TipoOpcion,
-			Tema:        p.Tema,
-			Enunciado:   p.Pregunta,
-			Opciones:    p.Opciones,
-			Correcta:    p.Correcta,
-			Explicacion: p.Explicacion,
-			Fuente:      p.Fuente,
-		})
+		if q, ok := reemplazos[p.ID]; ok {
+			ev.Preguntas = append(ev.Preguntas, q)
+			usadas++
+		} else {
+			ev.Preguntas = append(ev.Preguntas, juego.PreguntaEvaluacion{
+				Tipo:        juego.TipoOpcion,
+				Tema:        p.Tema,
+				Enunciado:   p.Pregunta,
+				Opciones:    p.Opciones,
+				Correcta:    p.Correcta,
+				Explicacion: p.Explicacion,
+				Fuente:      p.Fuente,
+			})
+		}
+		if qs, ok := despues[p.ID]; ok {
+			ev.Preguntas = append(ev.Preguntas, qs...)
+			usadas += len(qs)
+		}
+	}
+	if usadas != len(web.Preguntas) {
+		return Evaluacion{}, fmt.Errorf("simulacro_interactivas.json: %d preguntas apuntan a una pregunta que no existe", len(web.Preguntas)-usadas)
 	}
 	return ev, nil
 }
