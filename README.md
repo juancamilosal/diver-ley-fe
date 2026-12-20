@@ -39,6 +39,22 @@ El navegador llama a `/api/*` en el mismo dominio y Next lo reenvía a la API (`
 La sesión va en la cookie `diverley_sesion` (httpOnly). La app móvil puede usar el mismo
 token con `Authorization: Bearer`.
 
+## Correr la web en local con la API del servidor
+
+Solo hace falta Node 22 (https://nodejs.org/). No usa Docker, Go ni PostgreSQL.
+
+- **Windows:** doble clic en `iniciar-con-servidor.bat`.
+- **Mac:** doble clic en `iniciar-con-servidor.command` (la primera vez: clic derecho > Abrir).
+- **Desde la terminal:** `cd frontend && npm install && npm run servidor`.
+
+La web queda en http://localhost:3000 y reenvía `/api` a https://diverley.valkiriacode.com
+(se cambia con `API_URL`). Ojo:
+
+- Lo que se cambie se guarda en los datos reales del servidor.
+- Usar Chrome, Edge o Firefox: la cookie de sesión del servidor es solo HTTPS y Safari no la
+  acepta en `localhost`.
+- La API del servidor debe tener la misma versión que la web local (dar Redeploy en Coolify).
+
 ## Correr en local
 
 Requisitos: Go 1.26, Node 22 y PostgreSQL.

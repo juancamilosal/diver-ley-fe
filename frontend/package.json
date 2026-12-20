@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "servidor": "node scripts/con-servidor.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
