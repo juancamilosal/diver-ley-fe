@@ -1,0 +1,14 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.ejemplo
+
+# Binarios de Go
+backend/api
+backend/semilla
+backend/bin/
+
+# Editor y sistema
+.DS_Store
+.idea/
+.vscode/

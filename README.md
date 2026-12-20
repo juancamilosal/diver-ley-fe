@@ -1,0 +1,158 @@
+# Diver_Ley web
+
+Versión web de Diver_Ley (la app móvil está en `juancamilosal/diver_ley`). Sirve para:
+
+- **Empresas:** se suscriben con sus datos (razón social, NIT, sector, ciudad), eligen un plan
+  según el número de colaboradores y lo administran.
+- **Administrador** (quien paga):
+  - ve el resumen, los colaboradores con su avance y las métricas de evaluaciones;
+  - crea, edita, desactiva y elimina colaboradores;
+  - crea los temas de estudio con sus lecciones y preguntas;
+  - crea evaluaciones con tiempo, nota mínima, intentos y fecha límite, y ve sus resultados;
+  - ve y cambia la suscripción.
+- **Colaboradores:**
+  - estudian con la misma dinámica que la app móvil: ruta de lecciones, XP, racha, meta diaria y certificados por tema;
+  - presentan evaluaciones;
+  - ven sus calificaciones;
+  - se comparan con sus compañeros en la liga semanal, el histórico y por áreas.
+
+  Solo ven los temas de su empresa.
+
+## Estructura
+
+```
+backend/   API en Go (net/http, pgx, PostgreSQL, JWT)
+  cmd/api        servidor
+  cmd/semilla    empresa de demostración
+  internal/api        rutas y lógica de cada pantalla
+  internal/juego      reglas del juego (XP, racha, niveles, calificación)
+  internal/plantilla  contenido de ejemplo tomado de la app móvil
+  internal/pagos      pasarela de pagos (por ahora simulada)
+  internal/db         conexión y migraciones (se aplican al arrancar)
+frontend/  web en Next.js 16 (App Router, Tailwind 4)
+  src/app/            páginas: inicio, registro, ingresar, /admin y /app
+  src/components/     componentes de interfaz
+  src/lib/            cliente de la API, formatos y la sesión de lección
+```
+
+El navegador llama a `/api/*` en el mismo dominio y Next lo reenvía a la API (`API_URL`).
+La sesión va en la cookie `diverley_sesion` (httpOnly). La app móvil puede usar el mismo
+token con `Authorization: Bearer`.
+
+## Correr en local
+
+Requisitos: Go 1.26, Node 22 y PostgreSQL.
+
+```bash
+createdb diverley
+```
+
+```bash
+cd backend && DATABASE_URL=postgres://postgres@localhost:5432/diverley?sslmode=disable go run ./cmd/api
+```
+
+```bash
+cd backend && DATABASE_URL=postgres://postgres@localhost:5432/diverley?sslmode=disable go run ./cmd/semilla
+```
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+La web queda en http://localhost:3000 y la API en http://localhost:8080.
+
+### Variables de la API
+
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | Conexión a PostgreSQL (obligatoria). |
+| `JWT_SECRETO` | Secreto de las sesiones. Obligatorio con `ENTORNO=produccion`. |
+| `PUERTO` | Puerto (8080 por defecto). |
+| `COOKIE_SEGURA` | `true` en producción (solo HTTPS). |
+| `CONFIAR_PROXY` | `true` si la API está detrás de la web o de un proxy (usa `X-Forwarded-For` para el límite de intentos de ingreso). |
+
+### Demo (después de `cmd/semilla`)
+
+Los datos de la demo son inventados.
+
+- **Administrador:** `admin@andina.demo` / `Demo12345`.
+- **Colaborador:**
+  - código de empresa `ANDINA`;
+  - documento `1020345678` (Andrés Gómez) o cualquiera de los otros 9;
+  - clave `Demo12345`.
+
+### Con Docker
+
+Copia `.env.ejemplo` como `.env` y cambia los valores. Luego:
+
+```bash
+docker compose up --build
+```
+
+Solo se expone la web (puerto 3000). Con `COOKIE_SEGURA=true` hay que servirla con HTTPS
+(por ejemplo detrás de Coolify o Caddy).
+
+## Pruebas
+
+```bash
+cd backend && go vet ./... && go test ./...
+```
+
+Las pruebas de la API necesitan una base vacía y desechable:
+`DATABASE_URL_PRUEBA=postgres://…/diverley_prueba`. Sin esa variable se omiten.
+La prueba borra y vuelve a crear el esquema.
+
+```bash
+cd frontend && npx tsc --noEmit && npx eslint src pruebas && npm test && npm run build
+```
+
+## Reglas del juego (iguales a la app móvil)
+
+- **XP de lección:** 5 + 2 por pregunta acertada al primer intento + 5 si no hubo errores.
+  Las preguntas falladas vuelven al final.
+- **XP de evaluación:** 2 por acierto + 10 si aprueba.
+- **Meta diaria:** 30 XP.
+- **Racha:** se cuentan días de Bogotá y se pierde tras más de un día sin practicar.
+- **Niveles:** preparado (≥ 85 %), por reforzar (≥ 60 %) y crítico.
+- **Liga:** semanal, de lunes a domingo, solo entre colaboradores de la misma empresa.
+- **Evaluaciones:**
+  - Se califican en el servidor.
+  - Cada intento guarda las preguntas y opciones barajadas, y el colaborador nunca recibe la respuesta correcta mientras presenta.
+  - Al pasar el tiempo, el intento se cierra solo.
+
+## API
+
+Todas las rutas empiezan por `/api`. Las respuestas son JSON y los errores llegan como
+`{"error": "mensaje"}`.
+
+- **Pública:**
+  - `GET salud`, `GET planes`, `POST registro`;
+  - `POST auth/ingresar` (correo y clave);
+  - `POST auth/ingresar-codigo` (código de empresa, documento y clave);
+  - `POST auth/salir`.
+- **Con sesión:** `GET yo`, `PUT yo/clave`.
+- **Administrador (`admin/…`):**
+  - `resumen`, `empresa`;
+  - `suscripcion` (con `pagar` y `cancelar`);
+  - `colaboradores` (CRUD y `{id}/clave`);
+  - `temas` (CRUD e `importar-ejemplo`);
+  - `evaluaciones` (CRUD, `importar-ejemplo` y `{id}/resultados`).
+- **Colaborador (`app/…`):**
+  - `ruta`, `lecciones/{id}`, `lecciones/{id}/completar`;
+  - `evaluaciones`, `evaluaciones/{id}/iniciar`;
+  - `intentos/{id}`, `intentos/{id}/enviar`;
+  - `ranking?periodo=semana|total`, `perfil`.
+
+  Si la suscripción de la empresa venció, responde 402.
+
+Para conectar la app móvil basta con ingresar por `auth/ingresar-codigo`, guardar el
+`token` que devuelve y mandar las rutas `app/…` con `Authorization: Bearer <token>`.
+
+## Pendiente
+
+- **Pasarela de pagos real** (Wompi o Mercado Pago con checkout alojado). Hoy `pagos.Simulado` aprueba todo.
+- **Precios definitivos.** Los de los planes son de ejemplo.
+- **Correos:** bienvenida, clave temporal, vencimiento y recordatorios de evaluación.
+- **Conectar la app móvil a esta API.** Hoy usa contenido local.
+- **Reporte PDF de evidencias** de capacitación por colaborador, para auditorías.
+- **Revisión del contenido de ejemplo** por un profesional en SST con licencia.

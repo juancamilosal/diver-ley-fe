@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* Colores de la marca, los mismos de la app móvil (lib/tema.dart). */
+@theme {
+  --color-navy: #14213d;
+  --color-navy-claro: #1e2f52;
+  --color-verde: #17733f;
+  --color-verde-oscuro: #0f5a30;
+  --color-verde-suave: #e3f4e9;
+  --color-menta: #7fd6a0;
+  --color-crema: #f6f5ef;
+  --color-naranja: #d9661f;
+  --color-naranja-oscuro: #c2541a;
+  --color-naranja-suave: #fbeadf;
+  --color-dorado: #d9a21f;
+  --color-dorado-oscuro: #b5841a;
+  --color-dorado-suave: #fbf1d9;
+  --color-borde: #dde3ea;
+  --color-gris: #eceef1;
+  --color-gris-oscuro: #7a8494;
+  --color-texto: #14213d;
+  --color-texto-suave: #4a5568;
+
+  --font-titulo: var(--fuente-rubik), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--fuente-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-crema);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-titulo);
+  font-weight: 700;
+}
+
+/* Botón con relieve: baja al presionarlo, como en la app. */
+.boton-relieve {
+  box-shadow: 0 4px 0 var(--sombra, var(--color-verde-oscuro));
+  transform: translateY(0);
+  transition: transform 60ms, box-shadow 60ms;
+}
+.boton-relieve:active:not(:disabled) {
+  box-shadow: 0 0 0 var(--sombra, var(--color-verde-oscuro));
+  transform: translateY(4px);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.aparecer {
+  animation: aparecer 220ms ease-out;
+}
+
+@keyframes rebote {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+.rebote {
+  animation: rebote 600ms ease-in-out;
+}
