@@ -26,7 +26,7 @@ export default function Ingresar() {
         modo === "admin"
           ? await api<{ usuario: Usuario }>("/auth/ingresar", { cuerpo: { email, clave } })
           : await api<{ usuario: Usuario }>("/auth/ingresar-codigo", { cuerpo: { codigo, documento, clave } });
-      router.push(usuario.rol === "admin" ? "/admin" : "/app");
+      router.push(usuario.rol === "plataforma" ? "/plataforma" : usuario.rol === "admin" ? "/admin" : "/app");
     } catch (err) {
       setError((err as Error).message);
       setEnviando(false);

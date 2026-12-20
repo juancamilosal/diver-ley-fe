@@ -121,6 +121,9 @@ func (s *Servidor) Rutas() http.Handler {
 	colab("GET /api/app/ranking", s.ranking)
 	colab("GET /api/app/perfil", s.perfil)
 
+	// Administrador de la plataforma (todas las empresas).
+	s.rutasPlataforma(m)
+
 	return registrar(m)
 }
 

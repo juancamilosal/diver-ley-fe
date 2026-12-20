@@ -28,8 +28,7 @@ export async function api<T>(ruta: string, opciones: { metodo?: string; cuerpo?:
   if (!res.ok) {
     if (res.status === 401 && typeof window !== "undefined" && !ruta.startsWith("/auth")) {
       // Recarga completa a propósito: limpia el estado de la sesión anterior.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.href = "/ingresar";
+      window.location.href = window.location.pathname.startsWith("/plataforma") ? "/plataforma/ingresar" : "/ingresar";
     }
     throw new ErrorAPI(res.status, datos.error ?? "Algo falló. Intenta de nuevo.");
   }
@@ -39,7 +38,7 @@ export async function api<T>(ruta: string, opciones: { metodo?: string; cuerpo?:
 // ---------------------------------------------------------------------------
 // Tipos (los mismos nombres que devuelve la API)
 
-export type Rol = "admin" | "colaborador";
+export type Rol = "admin" | "colaborador" | "plataforma";
 
 export interface Usuario {
   id: string;

@@ -7,6 +7,9 @@
 //	PUERTO         puerto HTTP (por defecto 8080)
 //	COOKIE_SEGURA  "true" para marcar la cookie como Secure (con HTTPS)
 //	CONFIAR_PROXY  "true" si va detrás de un proxy propio que pone X-Forwarded-For
+//	PLATAFORMA_CORREO y PLATAFORMA_CLAVE
+//	               administrador de la plataforma (todas las empresas); se crea o
+//	               se le pone esa clave al arrancar
 package main
 
 import (
@@ -66,6 +69,11 @@ func correr() error {
 		CookieSegura: os.Getenv("COOKIE_SEGURA") == "true",
 		ConfiarProxy: os.Getenv("CONFIAR_PROXY") == "true",
 	})
+	if correo, clave := os.Getenv("PLATAFORMA_CORREO"), os.Getenv("PLATAFORMA_CLAVE"); correo != "" || clave != "" {
+		if err := srv.AsegurarAdminPlataforma(ctx, correo, clave); err != nil {
+			return err
+		}
+	}
 	httpSrv := &http.Server{
 		Addr:              ":" + puerto,
 		Handler:           srv.Rutas(),

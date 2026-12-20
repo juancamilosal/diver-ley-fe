@@ -85,6 +85,7 @@ La web queda en http://localhost:3000 y la API en http://localhost:8080.
 | `JWT_SECRETO` | Secreto de las sesiones. Obligatorio con `ENTORNO=produccion`. |
 | `PUERTO` | Puerto (8080 por defecto). |
 | `COOKIE_SEGURA` | `true` en producción (solo HTTPS). |
+| `PLATAFORMA_CORREO` y `PLATAFORMA_CLAVE` | Administrador de la plataforma. Al arrancar, la API lo crea o le pone esa clave (mínimo 8 caracteres). |
 | `CONFIAR_PROXY` | `true` si la API está detrás de la web o de un proxy (usa `X-Forwarded-For` para el límite de intentos de ingreso). |
 
 ### Demo (después de `cmd/semilla`)
@@ -143,6 +144,26 @@ La prueba borra y vuelve a crear el esquema.
 ```bash
 cd frontend && npx tsc --noEmit && npx eslint src pruebas && npm test && npm run build
 ```
+
+## Panel de la plataforma
+
+Para el dueño de Diver_Ley: entra en `/plataforma/ingresar` (o en `/ingresar` como administrador)
+con `PLATAFORMA_CORREO` y `PLATAFORMA_CLAVE`.
+
+- **Resumen:** empresas por estado, colaboradores, ingreso mensual de las activas, lo cobrado y
+  las suscripciones que vencen en 15 días.
+- **Empresas:** lista con plan, estado, vencimiento, cupo y actividad. Se crean (con su
+  administrador), se editan y se eliminan con todo lo suyo.
+- **Suscripción de cada empresa:** plan, estado, periodo y fecha de vencimiento a mano, con
+  atajos (14 días, 1 mes, 3 meses, 1 año, vencer hoy) y la opción de registrar un pago recibido.
+- **Usuarios:** administradores y colaboradores de todas las empresas; se crean, se editan, se
+  desactivan, se les genera una contraseña temporal y se eliminan. Una empresa no se puede quedar
+  sin administrador activo.
+- **Pagos:** todos los pagos de todas las empresas.
+
+Es la única parte que no se filtra por `empresa_id`. Su sesión no sirve en `/admin` ni en `/app`, y
+la de una empresa no sirve en `/api/plataforma`. Tabla: `administradores_plataforma`
+(migración `003_plataforma.sql`).
 
 ## Reglas del juego (iguales a la app móvil)
 

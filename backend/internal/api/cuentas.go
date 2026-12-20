@@ -194,22 +194,7 @@ func (s *Servidor) registrarEmpresa(w http.ResponseWriter, r *http.Request) erro
 	}
 	defer tx.Rollback(ctx)
 
-	var empresaID, codigo string
-	// El código es aleatorio; si choca con otro se intenta de nuevo.
-	for intento := 0; ; intento++ {
-		codigo = auth.CodigoEmpresa()
-		var existe bool
-		if err := tx.QueryRow(ctx, `select exists(select 1 from empresas where codigo = $1)`, codigo).Scan(&existe); err != nil {
-			return err
-		}
-		if !existe || intento > 5 {
-			break
-		}
-	}
-	e := p.Empresa
-	err = tx.QueryRow(ctx, `insert into empresas (razon_social, nit, sector, ciudad, direccion, telefono, num_empleados, codigo)
-		values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
-		e.RazonSocial, e.NIT, e.Sector, e.Ciudad, e.Direccion, e.Telefono, e.NumEmpleados, codigo).Scan(&empresaID)
+	empresaID, err := insertarEmpresa(ctx, tx, p.Empresa)
 	if err != nil {
 		return err
 	}
@@ -342,7 +327,8 @@ func (s *Servidor) ingresar(w http.ResponseWriter, r *http.Request) {
 			from usuarios where lower(email) = lower($1)`, strings.TrimSpace(p.Email)).
 			Scan(&id, &empresaID, &rol, &hash, &activo)
 		if errors.Is(err, pgx.ErrNoRows) {
-			return errCredenciales
+			// No es de ninguna empresa: puede ser el administrador de la plataforma.
+			return s.ingresarPlataforma(w, r, strings.TrimSpace(p.Email), p.Clave)
 		}
 		if err != nil {
 			return err

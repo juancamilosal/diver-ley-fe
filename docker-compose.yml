@@ -19,6 +19,9 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/diverley?sslmode=disable
       JWT_SECRETO: ${JWT_SECRETO:?Define JWT_SECRETO en .env}
+      # Administrador de la plataforma (ve y administra todas las empresas).
+      PLATAFORMA_CORREO: ${PLATAFORMA_CORREO:-}
+      PLATAFORMA_CLAVE: ${PLATAFORMA_CLAVE:-}
       ENTORNO: produccion
       COOKIE_SEGURA: "true"
       CONFIAR_PROXY: "true"
