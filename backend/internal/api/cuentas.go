@@ -85,7 +85,8 @@ type datosEmpresa struct {
 	NumEmpleados string `json:"numEmpleados"`
 }
 
-var reNIT = regexp.MustCompile(`^[0-9]{6,12}(-[0-9])?$`)
+// El NIT son 9 números, sin dígito de verificación.
+var reNIT = regexp.MustCompile(`^[0-9]{9}$`)
 
 func (d *datosEmpresa) validar() error {
 	d.RazonSocial = strings.TrimSpace(d.RazonSocial)
@@ -99,7 +100,7 @@ func (d *datosEmpresa) validar() error {
 	case d.RazonSocial == "":
 		return invalido("Escribe la razón social de la empresa")
 	case !reNIT.MatchString(d.NIT):
-		return invalido("El NIT debe tener solo números, con o sin dígito de verificación (900123456-7)")
+		return invalido("El NIT debe tener 9 números, sin dígito de verificación (900123456)")
 	case d.Ciudad == "":
 		return invalido("Escribe la ciudad de la empresa")
 	case d.Telefono == "":

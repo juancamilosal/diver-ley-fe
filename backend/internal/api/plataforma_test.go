@@ -30,7 +30,7 @@ func TestPlataforma(t *testing.T) {
 	anonimo := &cliente{t: t, base: srv.URL + "/api"}
 
 	// Una empresa que se registra sola.
-	datos := anonimo.debe(201, "POST", "/registro", registro("900555666-1", "admin@cinco.co"))
+	datos := anonimo.debe(201, "POST", "/registro", registro("900555666", "admin@cinco.co"))
 	adminEmpresa := &cliente{t: t, base: anonimo.base, token: datos["token"].(string)}
 	empresaRegistrada := datos["usuario"].(map[string]any)["empresa"].(map[string]any)["id"].(string)
 
@@ -51,7 +51,7 @@ func TestPlataforma(t *testing.T) {
 
 	// Crear una empresa con su administrador (clave generada) y un pago a mano.
 	nueva := dueno.debe(201, "POST", "/plataforma/empresas", map[string]any{
-		"empresa":     map[string]any{"razonSocial": "Obras del Norte", "nit": "901222333-4", "ciudad": "Bogotá", "telefono": "6011234567"},
+		"empresa":     map[string]any{"razonSocial": "Obras del Norte", "nit": "901222333", "ciudad": "Bogotá", "telefono": "6011234567"},
 		"suscripcion": map[string]any{"planId": "profesional", "estado": "activa", "periodo": "anual", "fin": "2099-12-31", "pago": map[string]any{"valor": 1000000, "referencia": "Transferencia 123"}},
 		"admin":       map[string]any{"nombre": "Marta Díaz", "email": "marta@norte.co"},
 	})
@@ -60,12 +60,12 @@ func TestPlataforma(t *testing.T) {
 	codigo := nueva["empresa"].(map[string]any)["codigo"].(string)
 	anonimo.debe(200, "POST", "/auth/ingresar", map[string]any{"email": "marta@norte.co", "clave": claveMarta})
 	dueno.debe(409, "POST", "/plataforma/empresas", map[string]any{
-		"empresa":     map[string]any{"razonSocial": "Copia", "nit": "901222333-4", "ciudad": "Cali", "telefono": "1"},
+		"empresa":     map[string]any{"razonSocial": "Copia", "nit": "901222333", "ciudad": "Cali", "telefono": "1"},
 		"suscripcion": map[string]any{"planId": "basico", "estado": "prueba", "fin": "2099-01-01"},
 		"admin":       map[string]any{"nombre": "X", "email": "x@copia.co"},
 	})
 	dueno.debe(400, "POST", "/plataforma/empresas", map[string]any{
-		"empresa":     map[string]any{"razonSocial": "Sin fecha", "nit": "901000000-1", "ciudad": "Cali", "telefono": "1"},
+		"empresa":     map[string]any{"razonSocial": "Sin fecha", "nit": "901000000", "ciudad": "Cali", "telefono": "1"},
 		"suscripcion": map[string]any{"planId": "basico", "estado": "prueba"},
 		"admin":       map[string]any{"nombre": "X", "email": "x@sinfecha.co"},
 	})
@@ -125,7 +125,7 @@ func TestPlataforma(t *testing.T) {
 	}
 
 	// Editar y eliminar la empresa con todo lo suyo.
-	dueno.debe(200, "PUT", "/plataforma/empresas/"+empresaID, map[string]any{"razonSocial": "Obras del Norte S.A.S.", "nit": "901222333-4", "ciudad": "Bogotá", "telefono": "6011234567"})
+	dueno.debe(200, "PUT", "/plataforma/empresas/"+empresaID, map[string]any{"razonSocial": "Obras del Norte S.A.S.", "nit": "901222333", "ciudad": "Bogotá", "telefono": "6011234567"})
 	dueno.debe(200, "DELETE", "/plataforma/empresas/"+empresaID, nil)
 	dueno.debe(404, "GET", "/plataforma/empresas/"+empresaID, nil)
 	anonimo.debe(401, "POST", "/auth/ingresar", map[string]any{"email": "marta@norte.co", "clave": claveMarta})

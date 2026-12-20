@@ -4,7 +4,7 @@ import { Building2, Check, Copy, CreditCard, KeyRound, LayoutDashboard, LogOut, 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { Avatar, Aviso, Boton, Campo, Cargando, Confirmar, Insignia, Interruptor, Logo, Modal, Selector } from "@/components/ui";
+import { Avatar, Aviso, Boton, Campo, CampoNIT, Cargando, Confirmar, Insignia, Interruptor, Logo, Modal, Selector } from "@/components/ui";
 import { api, type Empresa, type Plan, type Suscripcion } from "@/lib/api";
 import { pesos } from "@/lib/formato";
 import { hoyBogota, sumarFecha, ultimoDia, type AdminPlataforma } from "@/lib/plataforma";
@@ -138,7 +138,7 @@ export function CamposEmpresa({ datos, onCambio }: { datos: DatosEmpresa; onCamb
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Campo etiqueta="Razón social" value={datos.razonSocial} onChange={c("razonSocial")} required className="sm:col-span-2" />
-      <Campo etiqueta="NIT" value={datos.nit} onChange={c("nit")} required placeholder="900123456-7" />
+      <CampoNIT valor={datos.nit} onValor={(nit) => onCambio({ ...datos, nit })} />
       <Campo etiqueta="Sector" value={datos.sector} onChange={c("sector")} placeholder="Construcción" />
       <Campo etiqueta="Ciudad" value={datos.ciudad} onChange={c("ciudad")} required />
       <Campo etiqueta="Teléfono" value={datos.telefono} onChange={c("telefono")} required />

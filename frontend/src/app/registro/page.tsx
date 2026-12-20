@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Planes } from "@/components/Planes";
-import { Aviso, Boton, Campo, Logo, Mascota, Selector, Tarjeta } from "@/components/ui";
+import { Aviso, Boton, BotonLink, Campo, CampoNIT, Logo, Mascota, Selector, Tarjeta } from "@/components/ui";
 import { api, type Plan, type Usuario } from "@/lib/api";
 import { pesos } from "@/lib/formato";
 import { useParametro } from "@/lib/useParametro";
@@ -54,8 +54,8 @@ export default function Registro() {
     e.preventDefault();
     setError("");
     if (paso === 0) {
-      if (!/^[0-9.\s]{6,15}(-[0-9])?$/.test(empresa.nit.trim())) {
-        setError("El NIT debe tener solo números, con o sin dígito de verificación (900123456-7).");
+      if (!/^[0-9]{9}$/.test(empresa.nit)) {
+        setError("El NIT debe tener 9 números, sin dígito de verificación (900123456).");
         return;
       }
     }
@@ -146,13 +146,16 @@ export default function Registro() {
             <form onSubmit={siguiente} className="grid gap-5 md:grid-cols-2">
               <h2 className="text-lg md:col-span-2">Datos de la empresa</h2>
               <Campo className="md:col-span-2" etiqueta="Razón social" required value={empresa.razonSocial} onChange={(e) => setEmpresa({ ...empresa, razonSocial: e.target.value })} placeholder="Constructora Andina S.A.S." autoComplete="organization" />
-              <Campo etiqueta="NIT" required value={empresa.nit} onChange={(e) => setEmpresa({ ...empresa, nit: e.target.value })} placeholder="900123456-7" ayuda="Con o sin dígito de verificación" />
+              <CampoNIT valor={empresa.nit} onValor={(nit) => setEmpresa({ ...empresa, nit })} />
               <Selector etiqueta="Sector" value={empresa.sector} onChange={(e) => setEmpresa({ ...empresa, sector: e.target.value })} opciones={sectores.map((s) => ({ valor: s, texto: s }))} />
               <Campo etiqueta="Ciudad" required value={empresa.ciudad} onChange={(e) => setEmpresa({ ...empresa, ciudad: e.target.value })} placeholder="Bogotá" />
               <Campo etiqueta="Dirección" value={empresa.direccion} onChange={(e) => setEmpresa({ ...empresa, direccion: e.target.value })} placeholder="Cra. 7 # 71-21" autoComplete="street-address" />
               <Campo etiqueta="Teléfono" required type="tel" value={empresa.telefono} onChange={(e) => setEmpresa({ ...empresa, telefono: e.target.value })} placeholder="601 555 0123" autoComplete="tel" />
               <Selector etiqueta="Número de empleados" value={empresa.numEmpleados} onChange={(e) => setEmpresa({ ...empresa, numEmpleados: e.target.value })} opciones={tamanos.map((s) => ({ valor: s, texto: s }))} />
-              <div className="flex justify-end md:col-span-2">
+              <div className="flex justify-between md:col-span-2">
+                <BotonLink href="/" variante="secundario">
+                  <ArrowLeft size={18} /> Regresar
+                </BotonLink>
                 <Boton type="submit">Continuar</Boton>
               </div>
             </form>

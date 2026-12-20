@@ -16,7 +16,7 @@ func TestTiposDePregunta(t *testing.T) {
 	srv := httptest.NewServer(api.Nuevo(api.Opciones{DB: pool, Secreto: "prueba"}).Rutas())
 	defer srv.Close()
 	anonimo := &cliente{t: t, base: srv.URL + "/api"}
-	datos := anonimo.debe(201, "POST", "/registro", registro("900333444-5", "admin@tipos.co"))
+	datos := anonimo.debe(201, "POST", "/registro", registro("900333444", "admin@tipos.co"))
 	admin := &cliente{t: t, base: anonimo.base, token: datos["token"].(string)}
 	codigo := datos["usuario"].(map[string]any)["empresa"].(map[string]any)["codigo"].(string)
 

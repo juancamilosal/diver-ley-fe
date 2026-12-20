@@ -94,15 +94,17 @@ func TestFlujoCompleto(t *testing.T) {
 	anonimo := &cliente{t: t, base: srv.URL + "/api"}
 
 	// Registro de la empresa: queda en prueba gratis.
-	datos := anonimo.debe(201, "POST", "/registro", registro("900111222-3", "admin@uno.co"))
+	datos := anonimo.debe(201, "POST", "/registro", registro("900111222", "admin@uno.co"))
 	admin := &cliente{t: t, base: anonimo.base, token: datos["token"].(string)}
 	usuario := datos["usuario"].(map[string]any)
 	codigo := usuario["empresa"].(map[string]any)["codigo"].(string)
 	if usuario["rol"] != "admin" || len(codigo) != 6 {
 		t.Fatalf("usuario inesperado: %v", usuario)
 	}
-	anonimo.debe(409, "POST", "/registro", registro("900111222-3", "otro@uno.co"))
+	anonimo.debe(409, "POST", "/registro", registro("900111222", "otro@uno.co"))
 	anonimo.debe(400, "POST", "/registro", registro("abc", "x@uno.co"))
+	anonimo.debe(400, "POST", "/registro", registro("900111222-3", "x@uno.co"))
+	anonimo.debe(400, "POST", "/registro", registro("90011122", "x@uno.co"))
 	su := admin.debe(200, "GET", "/admin/suscripcion", nil)
 	if su["estado"] != "prueba" || su["vigente"] != true {
 		t.Fatalf("suscripción: %v", su)

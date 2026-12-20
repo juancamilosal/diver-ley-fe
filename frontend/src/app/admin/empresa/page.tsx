@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useUsuario } from "@/components/Sesion";
-import { Aviso, Boton, Campo, Cargando, Tarjeta } from "@/components/ui";
+import { Aviso, Boton, Campo, CampoNIT, Cargando, Tarjeta } from "@/components/ui";
 import { api, type Empresa } from "@/lib/api";
 import { fechaCorta } from "@/lib/formato";
 import { useDatos } from "@/lib/useDatos";
@@ -61,7 +61,7 @@ export default function EmpresaPagina() {
         <form onSubmit={guardar} className="grid gap-4 md:grid-cols-2">
           <h2 className="text-lg md:col-span-2">Datos de la empresa</h2>
           <Campo className="md:col-span-2" etiqueta="Razón social" required value={e.razonSocial} onChange={(x) => setE({ ...e, razonSocial: x.target.value })} />
-          <Campo etiqueta="NIT" required value={e.nit} onChange={(x) => setE({ ...e, nit: x.target.value })} />
+          <CampoNIT valor={e.nit} onValor={(nit) => setE({ ...e, nit })} />
           <Campo etiqueta="Sector" value={e.sector} onChange={(x) => setE({ ...e, sector: x.target.value })} />
           <Campo etiqueta="Ciudad" required value={e.ciudad} onChange={(x) => setE({ ...e, ciudad: x.target.value })} />
           <Campo etiqueta="Dirección" value={e.direccion} onChange={(x) => setE({ ...e, direccion: x.target.value })} />

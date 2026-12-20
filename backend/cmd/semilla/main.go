@@ -26,7 +26,7 @@ import (
 )
 
 const (
-	nitDemo   = "900123456-7"
+	nitDemo   = "900123456"
 	codigo    = "ANDINA"
 	claveDemo = "Demo12345"
 	emailDemo = "admin@andina.demo"

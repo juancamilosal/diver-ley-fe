@@ -173,6 +173,25 @@ export function Aviso({ tipo = "error", children }: { tipo?: "error" | "exito" |
   );
 }
 
+/** NIT de la empresa: solo 9 números, sin dígito de verificación. */
+export function CampoNIT({ valor, onValor, className = "" }: { valor: string; onValor: (nit: string) => void; className?: string }) {
+  return (
+    <Campo
+      className={className}
+      etiqueta="NIT"
+      required
+      inputMode="numeric"
+      pattern="[0-9]{9}"
+      maxLength={9}
+      title="9 números, sin dígito de verificación"
+      value={valor}
+      onChange={(e) => onValor(e.target.value.replace(/\D/g, "").slice(0, 9))}
+      placeholder="900123456"
+      ayuda="9 números, sin dígito de verificación"
+    />
+  );
+}
+
 export function Campo({
   etiqueta,
   ayuda,

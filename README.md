@@ -2,7 +2,7 @@
 
 Versión web de Diver_Ley (la app móvil está en `juancamilosal/diver_ley`). Sirve para:
 
-- **Empresas:** se suscriben con sus datos (razón social, NIT, sector, ciudad), eligen un plan
+- **Empresas:** se suscriben con sus datos (razón social, NIT de 9 números sin dígito de verificación, sector, ciudad), eligen un plan
   según el número de colaboradores y lo administran.
 - **Administrador** (quien paga):
   - ve el resumen, los colaboradores con su avance y las métricas de evaluaciones;
