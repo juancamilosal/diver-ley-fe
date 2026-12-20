@@ -1,5 +1,6 @@
 # Diver_Ley web: PostgreSQL + API en Go + web en Next.js.
-# Solo la web (puerto 3000) queda expuesta; la API se alcanza a través de /api.
+# Solo la web (puerto 3000) recibe tráfico; la API se alcanza a través de /api.
+# En Coolify el dominio se asigna al servicio "web" (puerto 3000) y Coolify pone el HTTPS.
 services:
   db:
     image: postgres:17-alpine
@@ -32,8 +33,8 @@ services:
         API_URL: http://api:8080
     environment:
       API_URL: http://api:8080
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     depends_on:
       - api
 

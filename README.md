@@ -89,8 +89,16 @@ Copia `.env.ejemplo` como `.env` y cambia los valores. Luego:
 docker compose up --build
 ```
 
-Solo se expone la web (puerto 3000). Con `COOKIE_SEGURA=true` hay que servirla con HTTPS
-(por ejemplo detrás de Coolify o Caddy).
+La web escucha en el puerto 3000 dentro de la red de Docker y no publica puertos en el
+servidor: el proxy (Coolify, Caddy…) enruta el dominio a ella. Con `COOKIE_SEGURA=true` hay que
+servirla con HTTPS.
+
+### En Coolify
+
+1. Crear un recurso nuevo desde el repositorio de GitHub, rama `main`, tipo **Docker Compose**.
+2. En las variables, definir `POSTGRES_PASSWORD` y `JWT_SECRETO` (valores largos y aleatorios).
+3. Asignar el dominio al servicio `web` con el puerto: `https://diverley.valkiriacode.com:3000`.
+4. Desplegar. La API crea las tablas al arrancar.
 
 ## Pruebas
 
