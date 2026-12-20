@@ -83,10 +83,24 @@ Los datos de la demo son inventados.
 
 ### Con Docker
 
-Copia `.env.ejemplo` como `.env` y cambia los valores. Luego:
+Copia `.env.ejemplo` como `.env` y cambia los valores.
+
+En el computador propio (web en http://localhost:3000):
 
 ```bash
-docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+```
+
+Para cargar la empresa de demostración, con los contenedores arriba:
+
+```bash
+docker compose exec api /app/semilla
+```
+
+En un servidor:
+
+```bash
+docker compose up --build -d
 ```
 
 La web escucha en el puerto 3000 dentro de la red de Docker y no publica puertos en el

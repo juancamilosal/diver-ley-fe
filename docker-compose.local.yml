@@ -1,0 +1,10 @@
+# Para correr en el computador propio, encima de docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+# Publica la web en http://localhost:3000 y permite la cookie de sesión sin HTTPS.
+services:
+  api:
+    environment:
+      COOKIE_SEGURA: "false"
+  web:
+    ports:
+      - "3000:3000"
