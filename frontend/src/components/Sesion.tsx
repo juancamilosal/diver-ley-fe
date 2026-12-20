@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, type Rol, type Usuario } from "@/lib/api";
+import { borrarDatosGuardados } from "@/lib/pendientes";
 import { Cargando } from "./ui";
 
 const Contexto = createContext<{ usuario: Usuario; recargar: () => void } | null>(null);
@@ -37,6 +38,8 @@ export function ConSesion({ rol, children }: { rol: Rol; children: ReactNode }) 
 
 export async function salir() {
   await api("/auth/salir", { metodo: "POST" }).catch(() => {});
+  // Otra persona puede usar este celular: no se dejan sus datos guardados.
+  borrarDatosGuardados();
   // Recarga completa a propósito: limpia el estado de la sesión anterior.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.href = "/ingresar";

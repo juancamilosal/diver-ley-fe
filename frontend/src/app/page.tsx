@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { CelularDemo } from "@/components/CelularDemo";
+import { BotonInstalar } from "@/components/Instalar";
 import { DemoPreguntas } from "@/components/DemoPreguntas";
 import { Planes } from "@/components/Planes";
 import Image from "next/image";
@@ -336,7 +337,8 @@ export default function Inicio() {
             <div className="max-w-2xl">
               <p className="text-xs font-semibold tracking-[0.14em] text-menta uppercase">En el celular y en el computador</p>
               <h2 className="mt-3 text-3xl leading-tight text-white md:text-[40px]">La capacitación va en el bolsillo de cada persona</h2>
-              <p className="mt-4 text-lg text-white/65">El mismo avance en la app móvil y en la web: cinco minutos al día, desde la obra, la planta o la oficina.</p>
+              <p className="mt-4 text-lg text-white/65">Se instala desde esta página, sin tiendas, en Android, iPhone y computador. Cinco minutos al día, desde la obra, la planta o la oficina, incluso sin conexión.</p>
+              <BotonInstalar className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-[15px] font-semibold text-navy transition-colors hover:bg-white/90" />
             </div>
             <div className="mt-14">
               <CelularDemo />

@@ -240,3 +240,15 @@ El logo y la mascota están en `frontend/public/marca/`:
 - En pantalla el nombre se escribe **DiverLey**, como en el logo.
 
 La mascota aparece en la portada, el ingreso, el registro, los estados vacíos, el final de la lección y la página de "no existe".
+
+## App instalable (sin tiendas)
+
+La web se instala como app desde el navegador (PWA): queda con su ícono, abre a pantalla completa y entra directo a la ruta del colaborador.
+
+- **Instalar:** botón "Instalar la app" en la portada, el ingreso, la ruta y el perfil del colaborador (`components/Instalar.tsx`). En Android y en el computador abre la instalación del navegador; en iPhone muestra los pasos (Safari → Compartir → Agregar a inicio).
+- **Archivos:** `src/app/manifest.ts` (nombre, colores e íconos de `public/iconos/`) y `public/sw.js` (service worker, solo se registra en producción).
+- **Sin conexión:** al abrir la ruta con internet se descargan las pestañas del colaborador y hasta 12 lecciones abiertas. Sin internet se pueden hacer esas lecciones; al terminar quedan en el celular (`lib/pendientes.ts`) y se envían solas al volver la conexión. Las evaluaciones sí necesitan internet.
+- La lección vive en `/app/leccion?id=…` (una sola página) para poder abrirla sin conexión; `/app/leccion/<id>` redirige ahí.
+- Al cerrar sesión se borran los datos guardados en el dispositivo.
+- Al cambiar `sw.js` de forma que las copias viejas no sirvan, se sube `VERSION`.
+- En el celular, el colaborador navega con la barra de abajo (Aprender, Evaluaciones, Liga y Perfil), igual que en la app móvil.

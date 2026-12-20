@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { RegistrarApp } from "@/components/Instalar";
 import "./globals.css";
 
 // Fuentes (licencia OFL): Plus Jakarta Sans para títulos e Inter para el texto.
@@ -22,12 +23,18 @@ export const metadata: Metadata = {
   description:
     "Capacitación HSEQ con lecciones cortas, rachas y ligas. Tu equipo aprende la norma y los procedimientos de tu empresa en cinco minutos al día.",
   icons: { icon: "/icono.png", apple: "/apple-icono.png" },
+  appleWebApp: { capable: true, title: "DiverLey", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${titulo.variable} ${texto.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <RegistrarApp />
+      </body>
     </html>
   );
 }

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useProgreso } from "@/components/Progreso";
 import { useUsuario } from "@/components/Sesion";
-import { Boton, Cargando, Modal, Vacio } from "@/components/ui";
+import { InvitacionInstalar } from "@/components/Instalar";
+import { Boton, Cargando, Mascota, Modal, Vacio } from "@/components/ui";
 import { type EstadoLeccion, type TemaRuta } from "@/lib/api";
 
 // El camino va y viene como en la app móvil.
@@ -27,7 +28,9 @@ export default function Aprender() {
   useEffect(() => {
     if (ruta && actualRef.current && !yaBajo.current) {
       yaBajo.current = true;
-      actualRef.current.scrollIntoView({ block: "center" });
+      // En pantallas grandes baja sola a la lección que sigue; en el celular
+      // se queda en el saludo, que tiene el botón para ir a ella.
+      if (window.matchMedia("(min-width: 1024px)").matches) actualRef.current.scrollIntoView({ block: "center" });
     }
   }, [ruta]);
 
@@ -47,8 +50,42 @@ export default function Aprender() {
       />
     );
 
+  const siguiente = ruta.temas.flatMap((t) => t.lecciones).find((l) => l.estado === "actual");
+  const metaCumplida = ruta.progreso.xpHoy >= ruta.progreso.metaDiaria;
+
   return (
     <div className="mx-auto max-w-xl space-y-10">
+      {/* Saludo y meta del día (en pantallas grandes va en la columna derecha) */}
+      <div className="space-y-3 lg:hidden">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy to-navy-claro pt-5 pr-32 pb-5 pl-5 text-white shadow-elevada">
+          <div className="absolute -top-16 -right-10 size-48 rounded-full bg-verde-vivo/30 blur-3xl" />
+          <Mascota pose="saludo" alto={150} className="absolute right-3 -bottom-3" />
+          <p className="relative text-sm text-white/70">{usuario.empresa.razonSocial}</p>
+          <h1 className="relative mt-0.5 text-2xl leading-tight text-white">¡Hola, {usuario.nombre.split(" ")[0]}!</h1>
+          <div className="relative mt-4">
+            <div className="mb-1.5 flex items-baseline justify-between text-xs">
+              <span className="font-semibold text-white/85">{metaCumplida ? "¡Meta del día cumplida!" : "Meta del día"}</span>
+              <span className="font-titulo font-bold">
+                {Math.min(ruta.progreso.xpHoy, ruta.progreso.metaDiaria)}/{ruta.progreso.metaDiaria} XP
+              </span>
+            </div>
+            <div className="h-2.5 overflow-hidden rounded-full bg-white/15">
+              <div className={`llenar h-full rounded-full ${metaCumplida ? "bg-menta" : "bg-casco"}`} style={{ width: `${Math.min(100, (ruta.progreso.xpHoy / ruta.progreso.metaDiaria) * 100)}%` }} />
+            </div>
+          </div>
+          {siguiente && (
+            <button
+              type="button"
+              onClick={() => actualRef.current?.scrollIntoView({ block: "center", behavior: "smooth" })}
+              className="relative mt-4 inline-flex h-10 max-w-full items-center gap-2 rounded-xl bg-white px-3.5 text-sm font-bold text-navy shadow-sm"
+            >
+              <Play size={15} fill="currentColor" className="shrink-0 text-verde" />
+              <span className="truncate">{siguiente.titulo}</span>
+            </button>
+          )}
+        </div>
+        <InvitacionInstalar />
+      </div>
       {ruta.temas.map((tema, n) => {
         const procedimiento = tema.tipo === "procedimiento";
         return (
@@ -102,7 +139,7 @@ export default function Aprender() {
       })}
 
       {aviso && (
-        <div role="status" className="aparecer fixed inset-x-0 bottom-24 z-40 mx-auto w-fit max-w-[90vw] rounded-2xl bg-navy px-5 py-3 text-sm font-bold text-white shadow-lg md:bottom-8">
+        <div role="status" className="aparecer fixed inset-x-0 bottom-28 z-40 mx-auto w-fit max-w-[90vw] rounded-2xl bg-navy px-5 py-3 text-sm font-bold text-white shadow-lg md:bottom-8">
           {aviso}
         </div>
       )}
@@ -121,7 +158,7 @@ export default function Aprender() {
                 ? "Ya la completaste. Repasarla también suma XP y cuenta para tu racha."
                 : "Las preguntas que falles vuelven al final hasta que las respondas bien."}
             </p>
-            <Boton relieve ancho tamano="grande" className="mt-6" onClick={() => router.push(`/app/leccion/${elegida.leccion.id}`)}>
+            <Boton relieve ancho tamano="grande" className="mt-6" onClick={() => router.push(`/app/leccion?id=${elegida.leccion.id}`)}>
               {elegida.leccion.estado === "completada" ? "Repasar" : "Empezar"}
             </Boton>
           </div>

@@ -2,6 +2,7 @@
 
 import { ArrowRight, Building2, ClipboardCheck, Flame, HardHat, Trophy } from "lucide-react";
 import Link from "next/link";
+import { BotonInstalar } from "@/components/Instalar";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Aviso, Boton, Campo, Logo, Mascota } from "@/components/ui";
@@ -122,7 +123,9 @@ export default function Ingresar() {
             <p className="mt-4 text-center text-xs text-texto-suave">¿Olvidaste tu contraseña? Pídele al administrador que te asigne una nueva.</p>
           )}
 
-          <p className="mt-8 border-t border-borde pt-6 text-center text-sm text-texto-suave">
+          <BotonInstalar className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-borde bg-fondo text-sm font-semibold text-texto transition-colors hover:bg-gris" />
+
+          <p className="mt-6 border-t border-borde pt-6 text-center text-sm text-texto-suave">
             ¿Tu empresa aún no tiene DiverLey?{" "}
             <Link href="/registro" className="font-semibold text-verde hover:underline">
               Suscríbela

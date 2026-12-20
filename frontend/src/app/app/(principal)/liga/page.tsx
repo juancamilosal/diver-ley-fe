@@ -3,7 +3,7 @@
 import { ArrowUp, Crown, Flame, Shield } from "lucide-react";
 import { useState } from "react";
 import { useUsuario } from "@/components/Sesion";
-import { Aviso, Avatar, Barra, Cargando, Tarjeta } from "@/components/ui";
+import { Aviso, Avatar, Barra, Cargando, Mascota, Tarjeta } from "@/components/ui";
 import { type AvanceArea, type PuestoRanking } from "@/lib/api";
 import { useDatos } from "@/lib/useDatos";
 
@@ -23,13 +23,15 @@ export default function Liga() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4 rounded-2xl bg-navy p-5 text-white">
-        <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-dorado">
-          <Shield size={36} fill="currentColor" />
-        </div>
-        <div>
-          <h1 className="text-2xl text-white">Liga {usuario.empresa.razonSocial}</h1>
-          <p className="text-sm text-white/80">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy to-navy-claro py-5 pr-28 pl-5 text-white shadow-elevada sm:pr-36">
+        <div className="absolute -top-16 -right-10 size-48 rounded-full bg-casco/25 blur-3xl" />
+        <Mascota pose="corre" alto={128} className="absolute right-2 -bottom-2" />
+        <div className="relative">
+          <p className="flex items-center gap-1.5 text-xs font-semibold tracking-[0.12em] text-casco uppercase">
+            <Shield size={14} fill="currentColor" /> Liga de la empresa
+          </p>
+          <h1 className="mt-1 text-2xl leading-tight text-white">{usuario.empresa.razonSocial}</h1>
+          <p className="mt-1.5 text-sm leading-snug text-white/75">
             {datos && vista === "semana"
               ? `Cierra en ${datos.diasCierre} ${datos.diasCierre === 1 ? "día" : "días"}. Los 3 primeros de la semana se llevan el podio.`
               : "Compárate con tus compañeros de la empresa."}

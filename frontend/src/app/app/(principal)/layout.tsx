@@ -1,16 +1,16 @@
 "use client";
 
-import { ClipboardCheck, Home, LogOut, Trophy, User } from "lucide-react";
+import { ClipboardCheck, LogOut, Route, Trophy, User, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { EstadoUsuario } from "@/components/EstadoUsuario";
 import { ConProgreso, useProgreso } from "@/components/Progreso";
 import { salir, useUsuario } from "@/components/Sesion";
 import { Aviso, Avatar, Barra, Logo, Tarjeta, Mascota } from "@/components/ui";
 
 const menu = [
-  { href: "/app", texto: "Aprender", icono: Home },
+  { href: "/app", texto: "Aprender", icono: Route },
   { href: "/app/evaluaciones", texto: "Evaluaciones", icono: ClipboardCheck },
   { href: "/app/liga", texto: "Liga", icono: Trophy },
   { href: "/app/perfil", texto: "Perfil", icono: User },
@@ -35,10 +35,24 @@ function MetaDiaria() {
   );
 }
 
+function oirConexion(o: () => void) {
+  window.addEventListener("online", o);
+  window.addEventListener("offline", o);
+  return () => {
+    window.removeEventListener("online", o);
+    window.removeEventListener("offline", o);
+  };
+}
+
 function Marco({ children }: { children: ReactNode }) {
   const { usuario } = useUsuario();
   const { ruta, error } = useProgreso();
   const actual = usePathname();
+  const sinConexion = useSyncExternalStore(
+    oirConexion,
+    () => !navigator.onLine,
+    () => false,
+  );
   const activo = (href: string) => (href === "/app" ? actual === "/app" : actual.startsWith(href));
 
   return (
@@ -77,12 +91,17 @@ function Marco({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Encabezado en celular */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-borde bg-white px-4 py-3 md:hidden">
-          <Logo tamano={32} />
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-borde/70 bg-white/90 px-4 py-2.5 backdrop-blur-md md:hidden">
+          <Logo tamano={30} conTexto />
           <EstadoUsuario compacto />
         </header>
+        {sinConexion && (
+          <p role="status" className="flex items-center justify-center gap-2 bg-navy px-4 py-2 text-center text-xs font-medium text-white">
+            <WifiOff size={14} /> Sin conexión. Puedes seguir con las lecciones ya descargadas.
+          </p>
+        )}
 
-        <div className="mx-auto flex w-full max-w-5xl flex-1 gap-8 px-4 py-6 pb-28 md:px-8 md:pb-8">
+        <div className="mx-auto flex w-full max-w-5xl flex-1 gap-8 px-4 py-5 pb-32 md:px-8 md:py-6 md:pb-8">
           <main className="min-w-0 flex-1">
             {error && <Aviso>{error}</Aviso>}
             {children}
@@ -112,15 +131,18 @@ function Marco({ children }: { children: ReactNode }) {
         </div>
 
         {/* Barra de abajo en celular */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-borde bg-white md:hidden">
-          {menu.map(({ href, texto, icono: Icono }) => (
-            <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${activo(href) ? "text-verde" : "text-gris-oscuro"}`}>
-              <span className={`rounded-xl px-4 py-1 ${activo(href) ? "bg-verde-suave" : ""}`}>
-                <Icono size={22} />
-              </span>
-              {texto}
-            </Link>
-          ))}
+        <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-borde/70 bg-white px-1 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_-10px_rgb(11_33_73/0.18)] md:hidden">
+          {menu.map(({ href, texto, icono: Icono }) => {
+            const a = activo(href);
+            return (
+              <Link key={href} href={href} aria-current={a ? "page" : undefined} className="group flex flex-col items-center gap-1 select-none">
+                <span className={`flex h-8 w-16 items-center justify-center rounded-full transition-all duration-200 ${a ? "bg-verde-suave text-verde-oscuro" : "text-texto-suave group-active:bg-gris"}`}>
+                  <Icono size={23} strokeWidth={a ? 2.4 : 2} />
+                </span>
+                <span className={`text-xs ${a ? "font-bold text-texto" : "font-semibold text-texto-suave"}`}>{texto}</span>
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </div>

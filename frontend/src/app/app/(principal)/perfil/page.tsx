@@ -4,13 +4,15 @@ import { Award, BookOpen, Flame, LogOut, Star, Target, Trophy } from "lucide-rea
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { salir } from "@/components/Sesion";
-import { Aviso, Avatar, Barra, Boton, Campo, Cargando, Insignia, Modal, Tarjeta } from "@/components/ui";
+import { BotonInstalar, useInstalacion } from "@/components/Instalar";
+import { Aviso, Avatar, Barra, Boton, Campo, Cargando, Insignia, Mascota, Modal, Tarjeta } from "@/components/ui";
 import { api, type Perfil } from "@/lib/api";
 import { fechaCorta, fechaHora } from "@/lib/formato";
 import { useDatos } from "@/lib/useDatos";
 
 export default function PerfilPagina() {
   const { datos: p, error } = useDatos<Perfil>("/app/perfil");
+  const instalacion = useInstalacion();
   const [certificado, setCertificado] = useState<Perfil["certificados"][number] | null>(null);
   const [clave, setClave] = useState({ actual: "", nueva: "" });
   const [avisoClave, setAvisoClave] = useState<{ tipo: "error" | "exito"; texto: string } | null>(null);
@@ -32,33 +34,37 @@ export default function PerfilPagina() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Avatar nombre={u.nombre} tamano={72} color="bg-verde" />
-        <div>
-          <h1 className="text-2xl">{u.nombre}</h1>
-          <p className="text-texto-suave">{[u.cargo, u.area].filter(Boolean).join(" · ")}</p>
-          <p className="text-sm text-texto-suave">{u.empresa.razonSocial}</p>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy to-navy-claro p-5 text-white shadow-elevada">
+        <div className="absolute -top-16 -right-10 size-48 rounded-full bg-verde-vivo/30 blur-3xl" />
+        <div className="relative flex items-center gap-4">
+          <span className="rounded-full ring-4 ring-white/15">
+            <Avatar nombre={u.nombre} tamano={68} color="bg-verde" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-[22px] leading-tight text-white">{u.nombre}</h1>
+            <p className="mt-0.5 text-sm text-white/75">{[u.cargo, u.area].filter(Boolean).join(" · ")}</p>
+            <p className="text-sm text-white/55">{u.empresa.razonSocial}</p>
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { i: <Flame size={22} fill="currentColor" />, v: p.progreso.racha, t: "días de racha", c: "text-naranja" },
-          { i: <Star size={22} fill="currentColor" />, v: p.progreso.xp, t: "XP en total", c: "text-dorado" },
-          { i: <Target size={22} />, v: `${p.precision} %`, t: "precisión", c: "text-verde" },
-          { i: <Trophy size={22} />, v: p.posicion ? `${p.posicion}.º` : "—", t: `de ${p.participantes} en la liga`, c: "text-navy" },
+          { i: <Flame size={22} fill="currentColor" />, v: p.progreso.racha, t: "días de racha", c: "text-naranja", f: "bg-naranja-suave" },
+          { i: <Star size={22} fill="currentColor" />, v: p.progreso.xp, t: "XP en total", c: "text-dorado", f: "bg-dorado-suave" },
+          { i: <Target size={22} />, v: `${p.precision} %`, t: "precisión", c: "text-verde", f: "bg-verde-suave" },
+          { i: <Trophy size={22} />, v: p.posicion ? `${p.posicion}.º` : "—", t: `de ${p.participantes} en la liga`, c: "text-navy", f: "bg-gris" },
         ].map((x) => (
           <Tarjeta key={x.t} className="p-4">
-            <div className={`flex items-center gap-1.5 font-titulo text-2xl font-bold ${x.c}`}>
-              {x.i} {x.v}
-            </div>
-            <p className="text-sm text-texto-suave">{x.t}</p>
+            <span className={`flex size-10 items-center justify-center rounded-xl ${x.f} ${x.c}`}>{x.i}</span>
+            <p className="mt-3 font-titulo text-2xl leading-none font-bold">{x.v}</p>
+            <p className="mt-1 text-sm text-texto-suave">{x.t}</p>
           </Tarjeta>
         ))}
       </div>
 
       <Tarjeta className="p-6">
-        <div className="mb-4 flex items-baseline justify-between">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="text-lg">Tu avance</h2>
           <span className="text-sm text-texto-suave">
             {p.progreso.leccionesCompletadas} de {p.progreso.totalLecciones} lecciones · {p.practicas} lecciones hechas
@@ -138,14 +144,24 @@ export default function PerfilPagina() {
               <Aviso tipo={avisoClave.tipo}>{avisoClave.texto}</Aviso>
             </div>
           )}
-          <div className="flex justify-between sm:col-span-2">
-            <Boton type="button" variante="secundario" onClick={salir}>
-              <LogOut size={18} /> Salir
-            </Boton>
+          <div className="flex justify-end sm:col-span-2">
             <Boton type="submit">Guardar</Boton>
           </div>
         </form>
       </Tarjeta>
+
+      {instalacion !== null && instalacion !== "instalada" && (
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-verde-suave to-casco-suave py-5 pr-28 pl-5">
+          <Mascota pose="tableta" alto={120} className="absolute right-3 -bottom-2" />
+          <h2 className="text-lg">Lleva DiverLey en tu celular</h2>
+          <p className="mt-1 text-sm leading-snug text-texto-suave">Instálala desde aquí, sin tienda. Abre con un toque y sirve sin conexión.</p>
+          <BotonInstalar className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl bg-verde px-4 text-sm font-semibold text-white shadow-sm" />
+        </div>
+      )}
+
+      <button type="button" onClick={salir} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-borde bg-white text-[15px] font-semibold text-naranja-oscuro shadow-tarjeta transition-colors hover:bg-naranja-suave">
+        <LogOut size={18} /> Cerrar sesión
+      </button>
 
       <Modal abierto={certificado !== null} onCerrar={() => setCertificado(null)} titulo="Certificado" ancho="max-w-xl">
         {certificado && (

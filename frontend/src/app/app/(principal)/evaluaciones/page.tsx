@@ -4,7 +4,7 @@ import { CalendarClock, ClipboardCheck, RotateCcw, Timer } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Aviso, Boton, Cargando, Confirmar, Insignia, Tarjeta, Vacio } from "@/components/ui";
+import { Aviso, Boton, Cargando, Confirmar, Insignia, Tarjeta, Vacio, Mascota } from "@/components/ui";
 import { type EstadoEvaluacion, type EvaluacionColaborador } from "@/lib/api";
 import { fechaCorta } from "@/lib/formato";
 import { useDatos } from "@/lib/useDatos";
@@ -29,9 +29,10 @@ export default function MisEvaluaciones() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl">Evaluaciones</h1>
-        <p className="mt-1 text-texto-suave">Como un simulacro de auditoría: sin pistas y con tiempo. Al terminar ves tu puntaje y la explicación de cada pregunta.</p>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-verde-suave to-casco-suave py-5 pr-28 pl-5 sm:pr-36">
+        <Mascota pose="tableta" alto={132} className="absolute right-3 -bottom-2" />
+        <h1 className="text-[26px] leading-tight sm:text-3xl">Evaluaciones</h1>
+        <p className="mt-1.5 text-sm leading-snug text-texto-suave sm:text-base">Como un simulacro de auditoría: sin pistas y con tiempo. Al terminar ves tu puntaje y la explicación de cada pregunta.</p>
       </div>
 
       {datos.evaluaciones.length === 0 && (
