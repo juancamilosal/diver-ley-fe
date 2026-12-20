@@ -7,6 +7,7 @@ import {
   Check,
   ChevronDown,
   ClipboardCheck,
+  CreditCard,
   FileCheck2,
   Flame,
   LayoutDashboard,
@@ -121,8 +122,8 @@ export default function Inicio() {
             </ul>
 
             {/* Vista del producto */}
-            <div className="relative mx-auto mt-16 max-w-5xl" aria-hidden="true">
-              <div className="overflow-hidden rounded-t-2xl border border-b-0 border-borde bg-white shadow-flotante">
+            <div className="relative mx-auto mt-16 max-w-5xl pb-20 lg:pb-28" aria-hidden="true">
+              <div className="overflow-hidden rounded-2xl border border-borde bg-white shadow-flotante">
                 <div className="flex items-center gap-2 border-b border-borde bg-fondo px-4 py-3">
                   <span className="size-2.5 rounded-full bg-borde" />
                   <span className="size-2.5 rounded-full bg-borde" />
@@ -130,7 +131,7 @@ export default function Inicio() {
                   <span className="mx-auto rounded-md border border-borde bg-white px-16 py-1 text-[11px] text-gris-oscuro">diverley.valkiriacode.com/admin</span>
                 </div>
                 <div className="flex text-left">
-                  <div className="hidden w-48 shrink-0 bg-navy-oscuro p-4 text-white sm:block">
+                  <div className="hidden w-48 shrink-0 flex-col bg-navy-oscuro p-4 text-white sm:flex">
                     <Logo tamano={24} conTexto claro />
                     <div className="mt-6 space-y-1 text-xs">
                       {[
@@ -138,6 +139,8 @@ export default function Inicio() {
                         [Users, "Colaboradores", false],
                         [BookOpen, "Temas", false],
                         [ClipboardCheck, "Evaluaciones", false],
+                        [CreditCard, "Suscripción", false],
+                        [Building2, "Empresa", false],
                       ].map(([I, t, a]) => {
                         const Icono = I as typeof Users;
                         return (
@@ -146,6 +149,10 @@ export default function Inicio() {
                           </div>
                         );
                       })}
+                    </div>
+                    <div className="mt-auto rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+                      <p className="text-[9px] tracking-[0.14em] text-white/45 uppercase">Código de la empresa</p>
+                      <p className="font-titulo text-sm font-bold tracking-[0.2em] text-menta">ANDINA</p>
                     </div>
                   </div>
                   <div className="min-w-0 flex-1 bg-fondo p-5 md:p-6">
@@ -194,13 +201,33 @@ export default function Inicio() {
                           ))}
                         </div>
                       </div>
+                      <div className="rounded-xl border border-borde bg-white p-4 shadow-tarjeta md:col-span-2 lg:col-span-1">
+                        <p className="text-xs font-semibold">Colaboradores</p>
+                        <ul className="mt-2 divide-y divide-borde text-[11px]">
+                          {[
+                            ["Laura Martínez", "HSEQ", "Preparado", "bg-verde-suave text-verde-oscuro"],
+                            ["Andrés Pardo", "Obra", "Preparado", "bg-verde-suave text-verde-oscuro"],
+                            ["Camila Rojas", "Mantenimiento", "Por reforzar", "bg-dorado-suave text-dorado-oscuro"],
+                            ["Jorge Suárez", "Almacén", "Crítico", "bg-naranja-suave text-naranja-oscuro"],
+                          ].map(([n, a, e, c]) => (
+                            <li key={n} className="flex items-center gap-3 py-2">
+                              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-navy text-[9px] font-bold text-white">
+                                {n.split(" ").map((x) => x[0]).join("")}
+                              </span>
+                              <span className="min-w-0 flex-1 truncate font-medium">{n}</span>
+                              <span className="hidden text-texto-suave sm:block">{a}</span>
+                              <span className={`rounded-full px-2 py-0.5 font-semibold ${c}`}>{e}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Tarjeta de lección */}
-              <div className="flotar absolute -right-4 bottom-6 hidden w-64 rounded-2xl border border-borde bg-white p-4 text-left shadow-flotante lg:block xl:-right-16">
+              <div className="flotar absolute -right-2 bottom-8 hidden w-64 rounded-2xl border border-borde bg-white p-4 text-left shadow-flotante lg:block xl:-right-10">
                 <div className="mb-3 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gris">
                     <div className="h-full w-3/5 rounded-full bg-verde" />
@@ -220,7 +247,7 @@ export default function Inicio() {
               </div>
 
               {/* Racha */}
-              <div className="flotar absolute top-24 -left-4 hidden items-center gap-3 rounded-2xl border border-borde bg-white px-4 py-3 text-left shadow-flotante [animation-delay:1.5s] lg:flex xl:-left-14">
+              <div className="flotar absolute -top-8 right-6 hidden items-center gap-3 rounded-2xl border border-borde bg-white px-4 py-3 text-left shadow-flotante [animation-delay:1.5s] lg:flex xl:-right-8">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-naranja-suave text-naranja">
                   <Flame size={20} fill="currentColor" />
                 </span>
