@@ -15,7 +15,7 @@ export default function DetalleColaboradorPagina() {
   if (!c) return <Cargando />;
   return (
     <div className="space-y-6">
-      <Link href="/admin/colaboradores" className="inline-flex items-center gap-1 text-sm font-extrabold text-verde uppercase hover:underline">
+      <Link href="/admin/colaboradores" className="inline-flex items-center gap-1 text-sm font-medium text-verde hover:underline">
         <ArrowLeft size={16} /> Colaboradores
       </Link>
       <div className="flex flex-wrap items-center gap-4">
@@ -78,7 +78,7 @@ export default function DetalleColaboradorPagina() {
           {(c.intentos ?? []).length === 0 ? (
             <p className="text-sm text-texto-suave">Aún no ha presentado evaluaciones.</p>
           ) : (
-            <ul className="divide-y-2 divide-gris">
+            <ul className="divide-y divide-gris">
               {(c.intentos ?? []).map((i) => (
                 <li key={i.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ export default function DetalleColaboradorPagina() {
                   <th className="py-2">Fecha</th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-gris">
+              <tbody className="divide-y divide-gris">
                 {(c.practicas ?? []).map((p, i) => (
                   <tr key={i}>
                     <td className="py-2.5">

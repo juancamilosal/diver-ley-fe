@@ -122,9 +122,9 @@ export default function PantallaLeccion() {
       {/* Pregunta */}
       <main key={`${p.id}-${sesion.indice}`} className="aparecer mx-auto w-full max-w-2xl flex-1 px-5 py-8">
         {sesion.falladas.includes(p.id!) && !revision && (
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-naranja-suave px-3 py-1 text-xs font-extrabold text-naranja-oscuro uppercase">Repaso de un error</p>
+          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-naranja-suave px-3 py-1 text-xs font-semibold text-naranja-oscuro uppercase">Repaso de un error</p>
         )}
-        <p className="text-xs font-extrabold tracking-[0.12em] text-verde uppercase">{titulos[p.tipo]}</p>
+        <p className="text-xs font-semibold tracking-[0.12em] text-verde uppercase">{titulos[p.tipo]}</p>
 
         {p.tipo === "completar" ? (
           <p className="mt-3 font-titulo text-2xl leading-relaxed font-bold md:text-[28px]">
@@ -171,7 +171,7 @@ export default function PantallaLeccion() {
                   key={i}
                   disabled={!!revision}
                   onClick={() => setEleccion(eleccion === i ? null : i)}
-                  className={`boton-relieve rounded-2xl border-2 px-5 py-3 text-lg font-bold ${eleccion === i ? "border-borde bg-gris text-gris-oscuro" : "border-borde bg-white"}`}
+                  className={`boton-relieve rounded-2xl border px-5 py-3 text-lg font-bold ${eleccion === i ? "border-borde bg-gris text-gris-oscuro" : "border-borde bg-white"}`}
                   style={{ ["--sombra" as string]: "var(--color-borde)" }}
                 >
                   {p.opciones[i]}
@@ -182,14 +182,14 @@ export default function PantallaLeccion() {
 
           {p.tipo === "ordenar" && (
             <div>
-              <ol className="min-h-40 space-y-2 rounded-2xl border-2 border-dashed border-borde p-3">
+              <ol className="min-h-40 space-y-2 rounded-2xl border border-dashed border-borde p-3">
                 {orden.length === 0 && <li className="py-12 text-center text-sm text-gris-oscuro">Toca los pasos en el orden correcto</li>}
                 {orden.map((i, n) => (
                   <li key={i}>
                     <button
                       disabled={!!revision}
                       onClick={() => setOrden(orden.filter((x) => x !== i))}
-                      className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left font-bold ${
+                      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left font-bold ${
                         revision ? (i === n ? "border-verde bg-verde-suave" : "border-naranja bg-naranja-suave") : "border-verde/40 bg-verde-suave"
                       }`}
                     >
@@ -207,7 +207,7 @@ export default function PantallaLeccion() {
                       key={i}
                       disabled={!!revision}
                       onClick={() => setOrden([...orden, i])}
-                      className="boton-relieve w-full rounded-2xl border-2 border-borde bg-white px-4 py-3 text-left font-bold"
+                      className="boton-relieve w-full rounded-2xl border border-borde bg-white px-4 py-3 text-left font-bold"
                       style={{ ["--sombra" as string]: "var(--color-borde)" }}
                     >
                       {p.opciones[i]}
@@ -220,7 +220,7 @@ export default function PantallaLeccion() {
       </main>
 
       {/* Barra de abajo: comprobar o resultado */}
-      <footer className={`border-t-2 ${revision ? (revision.correcta ? "border-transparent bg-verde-suave" : "border-transparent bg-naranja-suave") : "border-gris bg-white"}`}>
+      <footer className={`border-t ${revision ? (revision.correcta ? "border-transparent bg-verde-suave" : "border-transparent bg-naranja-suave") : "border-gris bg-white"}`}>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-5 py-5 md:flex-row md:items-center">
           {revision ? (
             <div className="aparecer min-w-0 flex-1" role="status">
@@ -236,11 +236,11 @@ export default function PantallaLeccion() {
             <div className="hidden flex-1 md:block" />
           )}
           {revision ? (
-            <Boton tamano="grande" variante={revision.correcta ? "primario" : "peligro"} onClick={continuar} className="md:w-48">
+            <Boton relieve tamano="grande" variante={revision.correcta ? "primario" : "peligro"} onClick={continuar} className="md:w-48">
               Continuar
             </Boton>
           ) : (
-            <Boton tamano="grande" onClick={comprobar} disabled={!lista} className="md:w-48">
+            <Boton relieve tamano="grande" onClick={comprobar} disabled={!lista} className="md:w-48">
               Comprobar
             </Boton>
           )}
@@ -293,10 +293,10 @@ function Opcion({
       onClick={onClick}
       disabled={!!revision}
       aria-pressed={elegida}
-      className={`boton-relieve flex w-full items-center gap-3 rounded-2xl border-2 px-4 text-left font-bold ${grande ? "h-28 justify-center text-xl" : "min-h-14 py-3 text-[17px]"} ${estilo}`}
+      className={`boton-relieve flex w-full items-center gap-3 rounded-2xl border px-4 text-left font-bold ${grande ? "h-28 justify-center text-xl" : "min-h-14 py-3 text-[17px]"} ${estilo}`}
       style={{ ["--sombra" as string]: sombra }}
     >
-      {numero && <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-current/30 text-sm opacity-70">{numero}</span>}
+      {numero && <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-current/30 text-sm opacity-70">{numero}</span>}
       {texto}
     </button>
   );
@@ -318,7 +318,7 @@ function Final({ fin, sesion, onSeguir }: { fin: FinLeccion; sesion: EstadoSesio
         <Resultado icono={<Target size={22} />} valor={`${precision(sesion)} %`} etiqueta="Precisión" color="border-verde text-verde" />
         <Resultado icono={<Flame size={22} fill="currentColor" />} valor={`${fin.progreso.racha}`} etiqueta={fin.progreso.racha === 1 ? "día de racha" : "días de racha"} color="border-naranja text-naranja" />
       </div>
-      <div className="mt-6 w-full max-w-md rounded-2xl border-2 border-borde p-4 text-left">
+      <div className="mt-6 w-full max-w-md rounded-2xl border border-borde p-4 text-left">
         <div className="mb-2 flex justify-between text-sm font-bold">
           <span>{meta ? "¡Meta del día cumplida!" : "Meta del día"}</span>
           <span>
@@ -327,7 +327,7 @@ function Final({ fin, sesion, onSeguir }: { fin: FinLeccion; sesion: EstadoSesio
         </div>
         <Barra valor={(fin.progreso.xpHoy / fin.progreso.metaDiaria) * 100} color={meta ? "bg-verde" : "bg-dorado"} />
       </div>
-      <Boton tamano="grande" className="mt-10 w-full max-w-md" onClick={onSeguir} autoFocus>
+      <Boton relieve tamano="grande" className="mt-10 w-full max-w-md" onClick={onSeguir} autoFocus>
         Continuar
       </Boton>
     </div>
@@ -336,7 +336,7 @@ function Final({ fin, sesion, onSeguir }: { fin: FinLeccion; sesion: EstadoSesio
 
 function Resultado({ icono, valor, etiqueta, color }: { icono: React.ReactNode; valor: string; etiqueta: string; color: string }) {
   return (
-    <div className={`rounded-2xl border-2 p-3 ${color}`}>
+    <div className={`rounded-2xl border p-3 ${color}`}>
       <div className="flex items-center justify-center gap-1 font-titulo text-2xl font-bold">
         {icono} {valor}
       </div>

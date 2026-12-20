@@ -90,7 +90,7 @@ export default function MisEvaluaciones() {
                         </Boton>
                       )}
                       {e.ultimoIntento && (
-                        <Link href={`/app/intentos/${e.ultimoIntento}`} className="inline-flex h-11 items-center px-2 text-sm font-extrabold text-verde uppercase hover:underline">
+                        <Link href={`/app/intentos/${e.ultimoIntento}`} className="inline-flex h-11 items-center px-2 text-sm font-medium text-verde hover:underline">
                           Ver revisión
                         </Link>
                       )}

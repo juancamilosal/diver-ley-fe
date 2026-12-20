@@ -26,7 +26,7 @@ const nueva: Borrador = {
   preguntas: [preguntaVacia()],
 };
 
-const entrada = "h-11 w-full rounded-xl border-2 border-borde bg-white px-3 text-[15px] outline-none focus:border-verde";
+const entrada = "h-11 w-full rounded-xl border border-borde bg-white px-3 text-[15px] outline-none focus:border-verde";
 
 export default function EditorEvaluacion() {
   const { id } = useParams<{ id: string }>();
@@ -74,7 +74,7 @@ export default function EditorEvaluacion() {
 
   return (
     <div className="space-y-6 pb-24">
-      <Link href="/admin/evaluaciones" className="inline-flex items-center gap-1 text-sm font-extrabold text-verde uppercase hover:underline">
+      <Link href="/admin/evaluaciones" className="inline-flex items-center gap-1 text-sm font-medium text-verde hover:underline">
         <ArrowLeft size={16} /> Evaluaciones
       </Link>
       <h1 className="text-3xl">{esNueva ? "Nueva evaluación" : ev.titulo || "Evaluación"}</h1>
@@ -120,7 +120,7 @@ export default function EditorEvaluacion() {
           <Tarjeta key={i} className="p-4">
             <div className="mb-3 flex items-center gap-2">
               <span className="font-titulo font-bold text-texto-suave">Pregunta {i + 1}</span>
-              <input value={p.tema} onChange={(e) => setPregunta(i, { ...p, tema: e.target.value })} list="temas-preguntas" placeholder="Tema (p. ej. Emergencias)" aria-label="Tema de la pregunta" className="h-9 flex-1 rounded-xl border-2 border-borde px-3 text-sm outline-none focus:border-verde" />
+              <input value={p.tema} onChange={(e) => setPregunta(i, { ...p, tema: e.target.value })} list="temas-preguntas" placeholder="Tema (p. ej. Emergencias)" aria-label="Tema de la pregunta" className="h-9 flex-1 rounded-xl border border-borde px-3 text-sm outline-none focus:border-verde" />
               <button type="button" onClick={() => setEv({ ...ev, preguntas: mover(ev.preguntas, i, -1) })} className="rounded-lg p-1.5 text-gris-oscuro hover:bg-gris" aria-label="Subir">
                 <ArrowUp size={16} />
               </button>
@@ -136,7 +136,7 @@ export default function EditorEvaluacion() {
               onChange={(e) => setPregunta(i, { ...p, enunciado: e.target.value })}
               placeholder="Pregunta como la haría un auditor"
               aria-label="Enunciado"
-              className="min-h-16 w-full rounded-xl border-2 border-borde px-3 py-2 text-[15px] outline-none focus:border-verde"
+              className="min-h-16 w-full rounded-xl border border-borde px-3 py-2 text-[15px] outline-none focus:border-verde"
             />
             <div className="mt-3 space-y-2">
               {p.opciones.map((o, j) => (
@@ -145,7 +145,7 @@ export default function EditorEvaluacion() {
                     type="button"
                     onClick={() => setPregunta(i, { ...p, correcta: j })}
                     aria-label={`Marcar opción ${j + 1} como correcta`}
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 ${p.correcta === j ? "border-verde bg-verde text-white" : "border-borde text-transparent hover:text-borde"}`}
+                    className={`flex size-8 shrink-0 items-center justify-center rounded-full border ${p.correcta === j ? "border-verde bg-verde text-white" : "border-borde text-transparent hover:text-borde"}`}
                   >
                     <CircleCheck size={18} />
                   </button>
@@ -164,7 +164,7 @@ export default function EditorEvaluacion() {
                 </div>
               ))}
               {p.opciones.length < 6 && (
-                <button type="button" onClick={() => setPregunta(i, { ...p, opciones: [...p.opciones, ""] })} className="flex items-center gap-1 text-sm font-extrabold text-verde hover:underline">
+                <button type="button" onClick={() => setPregunta(i, { ...p, opciones: [...p.opciones, ""] })} className="flex items-center gap-1 text-sm font-semibold text-verde hover:underline">
                   <Plus size={16} /> Agregar opción
                 </button>
               )}
@@ -180,7 +180,7 @@ export default function EditorEvaluacion() {
         </Boton>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-borde bg-white/95 backdrop-blur lg:left-64">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-white/95 backdrop-blur lg:left-64">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-3 px-4 py-3 md:px-8">
           <div className="min-w-0 flex-1">
             {error && <p className="text-sm font-bold text-naranja-oscuro">{error}</p>}

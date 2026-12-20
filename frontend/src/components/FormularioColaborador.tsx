@@ -96,7 +96,7 @@ export function ClaveEntregada({ nombre, documento, clave, onListo }: { nombre: 
       <p className="text-texto-suave">
         Entrégale estos datos a <b className="text-texto">{nombre}</b>. La contraseña no se vuelve a mostrar.
       </p>
-      <dl className="mt-4 divide-y-2 divide-gris rounded-2xl border-2 border-borde">
+      <dl className="mt-4 divide-y divide-gris rounded-2xl border border-borde">
         {[
           ["Código de la empresa", usuario.empresa.codigo],
           ["Documento", documento],

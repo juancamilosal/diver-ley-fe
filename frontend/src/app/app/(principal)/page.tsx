@@ -54,9 +54,9 @@ export default function Aprender() {
         return (
           <section key={tema.id}>
             {/* Encabezado del tema */}
-            <div className={`flex items-center gap-4 rounded-[20px] p-5 text-white ${procedimiento ? "bg-navy" : "bg-verde"}`} style={{ boxShadow: `0 4px 0 ${procedimiento ? "#0b1426" : "var(--color-verde-oscuro)"}` }}>
+            <div className={`flex items-center gap-4 rounded-2xl p-5 text-white ${procedimiento ? "bg-navy" : "bg-verde"}`} style={{ boxShadow: `0 4px 0 ${procedimiento ? "#0b1426" : "var(--color-verde-oscuro)"}` }}>
               <div className="min-w-0 flex-1">
-                <p className={`text-xs font-extrabold tracking-[0.12em] uppercase ${procedimiento ? "text-menta" : "text-white/75"}`}>
+                <p className={`text-xs font-semibold tracking-[0.12em] uppercase ${procedimiento ? "text-menta" : "text-white/75"}`}>
                   Tema {n + 1} · {tema.norma}
                 </p>
                 <h2 className="mt-0.5 text-xl text-white">{tema.titulo}</h2>
@@ -66,7 +66,7 @@ export default function Aprender() {
                   </span>
                 )}
               </div>
-              <button onClick={() => setGuia(tema)} className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-white/40 px-3 py-2 text-sm font-extrabold uppercase hover:bg-white/10" aria-label={`Guía de ${tema.titulo}`}>
+              <button onClick={() => setGuia(tema)} className="flex shrink-0 items-center gap-2 rounded-2xl border border-white/40 px-3 py-2 text-sm font-semibold uppercase hover:bg-white/10" aria-label={`Guía de ${tema.titulo}`}>
                 <BookOpen size={20} /> <span className="hidden sm:inline">Guía</span>
               </button>
             </div>
@@ -121,7 +121,7 @@ export default function Aprender() {
                 ? "Ya la completaste. Repasarla también suma XP y cuenta para tu racha."
                 : "Las preguntas que falles vuelven al final hasta que las respondas bien."}
             </p>
-            <Boton ancho tamano="grande" className="mt-6" onClick={() => router.push(`/app/leccion/${elegida.leccion.id}`)}>
+            <Boton relieve ancho tamano="grande" className="mt-6" onClick={() => router.push(`/app/leccion/${elegida.leccion.id}`)}>
               {elegida.leccion.estado === "completada" ? "Repasar" : "Empezar"}
             </Boton>
           </div>
@@ -132,7 +132,7 @@ export default function Aprender() {
         {guia && (
           <div className="space-y-4">
             <p className="text-[15px] leading-relaxed">{guia.descripcion || "Sin descripción."}</p>
-            <div className="flex items-center gap-3 rounded-2xl bg-crema p-4">
+            <div className="flex items-center gap-3 rounded-2xl bg-fondo p-4">
               {guia.tipo === "procedimiento" ? <Building2 className="text-navy" /> : <Gavel className="text-verde" />}
               <div>
                 <p className="text-xs font-bold text-texto-suave uppercase">{guia.tipo === "procedimiento" ? "Documento de la empresa" : "Norma"}</p>
@@ -152,7 +152,7 @@ export default function Aprender() {
 const estilosNodo: Record<EstadoLeccion, { fondo: string; sombra: string; texto: string }> = {
   completada: { fondo: "bg-verde", sombra: "var(--color-verde-oscuro)", texto: "text-white" },
   actual: { fondo: "bg-verde", sombra: "var(--color-verde-oscuro)", texto: "text-white" },
-  disponible: { fondo: "bg-white border-2 border-borde", sombra: "var(--color-borde)", texto: "text-verde" },
+  disponible: { fondo: "bg-white border border-borde", sombra: "var(--color-borde)", texto: "text-verde" },
   bloqueada: { fondo: "bg-gris", sombra: "var(--color-borde)", texto: "text-gris-oscuro" },
 };
 
@@ -162,9 +162,9 @@ function Nodo({ leccion, numero, onClick }: { leccion: LeccionRuta; numero: numb
   return (
     <div className="flex flex-col items-center">
       {leccion.estado === "actual" && (
-        <span className="relative mb-3 animate-bounce rounded-xl border-2 border-borde bg-white px-3 py-1.5 font-titulo text-sm font-bold tracking-wide text-verde uppercase">
+        <span className="relative mb-3 animate-bounce rounded-xl border border-borde bg-white px-3 py-1.5 font-titulo text-sm font-bold tracking-wide text-verde uppercase">
           Empezar
-          <span className="absolute -bottom-[7px] left-1/2 size-3 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-borde bg-white" />
+          <span className="absolute -bottom-[7px] left-1/2 size-3 -translate-x-1/2 rotate-45 border-r border-b border-borde bg-white" />
         </span>
       )}
       <button
@@ -182,7 +182,7 @@ function Nodo({ leccion, numero, onClick }: { leccion: LeccionRuta; numero: numb
 
 function Dato({ icono, texto, color = "text-texto-suave" }: { icono: React.ReactNode; texto: string; color?: string }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-2xl bg-crema p-3">
+    <div className="flex flex-col items-center gap-1 rounded-2xl bg-fondo p-3">
       <span className={color}>{icono}</span>
       <span className="font-bold">{texto}</span>
     </div>

@@ -29,7 +29,7 @@ backend/   API en Go (net/http, pgx, PostgreSQL, JWT)
   internal/plantilla  contenido de ejemplo tomado de la app móvil
   internal/pagos      pasarela de pagos (por ahora simulada)
   internal/db         conexión y migraciones (se aplican al arrancar)
-frontend/  web en Next.js 16 (App Router, Tailwind 4)
+frontend/  web en Next.js 16 (App Router, Tailwind 4; fuentes Plus Jakarta Sans e Inter)
   src/app/            páginas: inicio, registro, ingresar, /admin y /app
   src/components/     componentes de interfaz
   src/lib/            cliente de la API, formatos y la sesión de lección

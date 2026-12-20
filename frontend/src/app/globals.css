@@ -1,38 +1,46 @@
 @import "tailwindcss";
 
-/* Colores de la marca, los mismos de la app móvil (lib/tema.dart). */
+/* Verde y azul oscuro de la marca (los de la app móvil), sobre una base neutra y sobria. */
 @theme {
   --color-navy: #14213d;
   --color-navy-claro: #1e2f52;
+  --color-navy-oscuro: #0c1629;
   --color-verde: #17733f;
   --color-verde-oscuro: #0f5a30;
-  --color-verde-suave: #e3f4e9;
+  --color-verde-vivo: #25a55f;
+  --color-verde-suave: #e8f5ed;
   --color-menta: #7fd6a0;
-  --color-crema: #f6f5ef;
+  --color-fondo: #f6f7f9;
   --color-naranja: #d9661f;
-  --color-naranja-oscuro: #c2541a;
-  --color-naranja-suave: #fbeadf;
+  --color-naranja-oscuro: #b94f12;
+  --color-naranja-suave: #fcefe6;
   --color-dorado: #d9a21f;
-  --color-dorado-oscuro: #b5841a;
-  --color-dorado-suave: #fbf1d9;
-  --color-borde: #dde3ea;
-  --color-gris: #eceef1;
-  --color-gris-oscuro: #7a8494;
+  --color-dorado-oscuro: #a87708;
+  --color-dorado-suave: #fdf5df;
+  --color-borde: #e3e7ed;
+  --color-gris: #eef0f3;
+  --color-gris-oscuro: #7b8696;
   --color-texto: #14213d;
-  --color-texto-suave: #4a5568;
+  --color-texto-suave: #566172;
 
-  --font-titulo: var(--fuente-rubik), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--fuente-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: var(--fuente-titulo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--fuente-texto), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-tarjeta: 0 1px 2px rgb(20 33 61 / 0.04), 0 1px 3px rgb(20 33 61 / 0.05);
+  --shadow-elevada: 0 4px 6px -2px rgb(20 33 61 / 0.04), 0 12px 24px -6px rgb(20 33 61 / 0.1);
+  --shadow-flotante: 0 24px 60px -18px rgb(20 33 61 / 0.28), 0 8px 20px -8px rgb(20 33 61 / 0.12);
 }
 
 html {
   color-scheme: light;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--color-crema);
+  background: var(--color-fondo);
   color: var(--color-texto);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
 }
 
 h1,
@@ -41,9 +49,19 @@ h3,
 h4 {
   font-family: var(--font-titulo);
   font-weight: 700;
+  letter-spacing: -0.015em;
+}
+h3,
+h4 {
+  letter-spacing: -0.01em;
 }
 
-/* Botón con relieve: baja al presionarlo, como en la app. */
+:focus-visible {
+  outline: 2px solid var(--color-verde);
+  outline-offset: 2px;
+}
+
+/* Botón con relieve: solo en las lecciones, como en la app móvil. */
 .boton-relieve {
   box-shadow: 0 4px 0 var(--sombra, var(--color-verde-oscuro));
   transform: translateY(0);
@@ -54,10 +72,24 @@ h4 {
   transform: translateY(4px);
 }
 
+/* Fondo de cuadrícula tenue para la portada y los paneles oscuros. */
+.cuadricula {
+  background-image:
+    linear-gradient(to right, rgb(20 33 61 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(20 33 61 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.cuadricula-clara {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
 @keyframes aparecer {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -65,7 +97,7 @@ h4 {
   }
 }
 .aparecer {
-  animation: aparecer 220ms ease-out;
+  animation: aparecer 240ms ease-out both;
 }
 
 @keyframes rebote {
@@ -79,4 +111,28 @@ h4 {
 }
 .rebote {
   animation: rebote 600ms ease-in-out;
+}
+
+@keyframes flotar {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.flotar {
+  animation: flotar 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aparecer,
+  .rebote,
+  .flotar {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }

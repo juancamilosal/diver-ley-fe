@@ -21,7 +21,7 @@ export function preguntaVacia(tipo: TipoPregunta = "opcion"): Pregunta {
   };
 }
 
-const entrada = "h-11 w-full rounded-xl border-2 border-borde bg-white px-3 text-[15px] outline-none focus:border-verde";
+const entrada = "h-11 w-full rounded-xl border border-borde bg-white px-3 text-[15px] outline-none focus:border-verde";
 
 function mover<T>(lista: T[], i: number, d: number): T[] {
   const j = i + d;
@@ -60,7 +60,7 @@ export function EditorPregunta({
   const minimo = p.tipo === "ordenar" ? 3 : 2;
 
   return (
-    <div className="rounded-2xl border-2 border-borde bg-crema/60 p-4">
+    <div className="rounded-2xl border border-borde bg-fondo/60 p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="font-titulo font-bold text-texto-suave">Pregunta {numero}</span>
         <div className="flex flex-1 flex-wrap gap-1">
@@ -69,7 +69,7 @@ export function EditorPregunta({
               key={t}
               type="button"
               onClick={() => cambiarTipo(t)}
-              className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${p.tipo === t ? "bg-navy text-white" : "bg-white text-texto-suave ring-2 ring-borde hover:text-texto"}`}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${p.tipo === t ? "bg-navy text-white" : "bg-white text-texto-suave ring-2 ring-borde hover:text-texto"}`}
             >
               {nombresTipo[t]}
             </button>
@@ -99,7 +99,7 @@ export function EditorPregunta({
                 : "¿Quién es el responsable de implementar el SG-SST?"
         }
         aria-label="Enunciado"
-        className="min-h-16 w-full rounded-xl border-2 border-borde bg-white px-3 py-2 text-[15px] outline-none focus:border-verde"
+        className="min-h-16 w-full rounded-xl border border-borde bg-white px-3 py-2 text-[15px] outline-none focus:border-verde"
       />
       {p.tipo === "completar" && !p.enunciado.includes("___") && (
         <p className="mt-1 text-xs font-bold text-naranja-oscuro">Escribe ___ (tres guiones bajos) donde va la palabra.</p>
@@ -113,7 +113,7 @@ export function EditorPregunta({
                 key={o}
                 type="button"
                 onClick={() => onCambio({ ...p, correcta: i })}
-                className={`flex flex-1 items-center justify-center gap-2 rounded-xl border-2 py-2.5 font-bold ${p.correcta === i ? "border-verde bg-verde-suave text-verde-oscuro" : "border-borde bg-white"}`}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-xl border py-2.5 font-bold ${p.correcta === i ? "border-verde bg-verde-suave text-verde-oscuro" : "border-borde bg-white"}`}
               >
                 {p.correcta === i && <CircleCheck size={18} />} {o}
               </button>
@@ -133,7 +133,7 @@ export function EditorPregunta({
                     type="button"
                     onClick={() => onCambio({ ...p, correcta: i })}
                     aria-label={`Marcar opción ${i + 1} como correcta`}
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-full border-2 ${p.correcta === i ? "border-verde bg-verde text-white" : "border-borde bg-white text-transparent hover:text-borde"}`}
+                    className={`flex size-8 shrink-0 items-center justify-center rounded-full border ${p.correcta === i ? "border-verde bg-verde text-white" : "border-borde bg-white text-transparent hover:text-borde"}`}
                   >
                     <CircleCheck size={18} />
                   </button>
@@ -161,7 +161,7 @@ export function EditorPregunta({
               </div>
             ))}
             {p.opciones.length < 6 && (
-              <button type="button" onClick={() => onCambio({ ...p, opciones: [...p.opciones, ""] })} className="flex items-center gap-1 text-sm font-extrabold text-verde hover:underline">
+              <button type="button" onClick={() => onCambio({ ...p, opciones: [...p.opciones, ""] })} className="flex items-center gap-1 text-sm font-semibold text-verde hover:underline">
                 <Plus size={16} /> {p.tipo === "ordenar" ? "Agregar paso" : "Agregar opción"}
               </button>
             )}

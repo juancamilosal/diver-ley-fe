@@ -88,7 +88,7 @@ export default function PerfilPagina() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {p.certificados.map((c) => (
-              <button key={c.temaId} onClick={() => setCertificado(c)} className="flex items-center gap-3 rounded-2xl border-2 border-dorado/50 bg-dorado-suave p-3 text-left hover:border-dorado">
+              <button key={c.temaId} onClick={() => setCertificado(c)} className="flex items-center gap-3 rounded-2xl border border-dorado/50 bg-dorado-suave p-3 text-left hover:border-dorado">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-dorado text-white">
                   <Award size={26} />
                 </span>
@@ -107,7 +107,7 @@ export default function PerfilPagina() {
         {p.calificaciones.length === 0 ? (
           <p className="text-sm text-texto-suave">Aún no has presentado evaluaciones.</p>
         ) : (
-          <ul className="divide-y-2 divide-gris">
+          <ul className="divide-y divide-gris">
             {p.calificaciones.map((i) => (
               <li key={i.id}>
                 <Link href={i.fin ? `/app/intentos/${i.id}` : `/app/evaluacion/${i.evaluacionId}`} className="flex items-center gap-3 py-3 hover:opacity-80">
@@ -151,7 +151,7 @@ export default function PerfilPagina() {
         {certificado && (
           <div className="rounded-2xl border-4 border-double border-dorado bg-dorado-suave/40 p-8 text-center">
             <Award size={56} className="mx-auto text-dorado" />
-            <p className="mt-3 text-xs font-extrabold tracking-[0.2em] text-texto-suave uppercase">Certificado de capacitación</p>
+            <p className="mt-3 text-xs font-semibold tracking-[0.2em] text-texto-suave uppercase">Certificado de capacitación</p>
             <p className="mt-4 text-sm text-texto-suave">Se certifica que</p>
             <p className="font-titulo text-2xl font-bold">{u.nombre}</p>
             <p className="text-sm text-texto-suave">

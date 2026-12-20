@@ -23,7 +23,7 @@ export default function Liga() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4 rounded-[20px] bg-navy p-5 text-white">
+      <div className="flex items-center gap-4 rounded-2xl bg-navy p-5 text-white">
         <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-dorado">
           <Shield size={36} fill="currentColor" />
         </div>
@@ -37,7 +37,7 @@ export default function Liga() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-1 rounded-2xl border-2 border-borde bg-white p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-borde bg-white p-1">
         {(
           [
             ["semana", "Esta semana"],
@@ -45,7 +45,7 @@ export default function Liga() {
             ["areas", "Por áreas"],
           ] as const
         ).map(([v, t]) => (
-          <button key={v} onClick={() => setVista(v)} className={`rounded-xl py-2 text-sm font-extrabold transition ${vista === v ? "bg-verde-suave text-verde-oscuro" : "text-texto-suave"}`}>
+          <button key={v} onClick={() => setVista(v)} className={`rounded-xl py-2 text-sm font-semibold transition ${vista === v ? "bg-verde-suave text-verde-oscuro" : "text-texto-suave"}`}>
             {t}
           </button>
         ))}
@@ -79,7 +79,7 @@ export default function Liga() {
         <Tarjeta className="overflow-hidden">
           <ol>
             {datos.puestos.map((p, i) => (
-              <li key={p.id} className={`flex items-center gap-3 border-b-2 border-gris px-4 py-3 last:border-0 ${p.esYo ? "bg-verde-suave" : ""}`}>
+              <li key={p.id} className={`flex items-center gap-3 border-b border-gris px-4 py-3 last:border-0 ${p.esYo ? "bg-verde-suave" : ""}`}>
                 <span className="w-8 shrink-0 text-center">
                   {i < 3 && p.xp > 0 ? (
                     <span className={`mx-auto flex size-8 items-center justify-center rounded-full font-titulo font-bold text-white ${medallas[i]}`}>{i === 0 ? <Crown size={16} /> : i + 1}</span>
@@ -90,7 +90,7 @@ export default function Liga() {
                 <Avatar nombre={p.nombre} tamano={40} color={p.esYo ? "bg-verde" : "bg-navy"} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-bold">
-                    {p.nombre} {p.esYo && <span className="text-sm font-extrabold text-verde">(tú)</span>}
+                    {p.nombre} {p.esYo && <span className="text-sm font-semibold text-verde">(tú)</span>}
                   </p>
                   <p className="truncate text-xs text-texto-suave">{[p.cargo, p.area].filter(Boolean).join(" · ")}</p>
                 </div>
@@ -104,7 +104,7 @@ export default function Liga() {
             ))}
           </ol>
           {vista === "semana" && (
-            <p className="flex items-center justify-center gap-1 border-t-2 border-gris bg-crema px-4 py-3 text-center text-xs text-texto-suave">
+            <p className="flex items-center justify-center gap-1 border-t border-gris bg-fondo px-4 py-3 text-center text-xs text-texto-suave">
               <ArrowUp size={14} /> Cada lección y cada evaluación suman XP para la liga de la semana.
             </p>
           )}

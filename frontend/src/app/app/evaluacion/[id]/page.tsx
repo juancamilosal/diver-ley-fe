@@ -88,7 +88,7 @@ export default function PresentarEvaluacion() {
 
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-white">
-      <header className="border-b-2 border-gris">
+      <header className="border-b border-gris">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-4 px-4 py-4">
           <div className="min-w-0 flex-1">
             <p className="truncate font-titulo font-bold">{intento.evaluacion.titulo}</p>
@@ -123,7 +123,7 @@ export default function PresentarEvaluacion() {
       </header>
 
       <main key={p.id} className="aparecer mx-auto w-full max-w-2xl flex-1 px-5 py-8">
-        <p className="text-xs font-extrabold tracking-[0.12em] text-verde uppercase">
+        <p className="text-xs font-semibold tracking-[0.12em] text-verde uppercase">
           Pregunta {indice + 1} de {total}
           {p.tema && ` · ${p.tema}`}
         </p>
@@ -136,10 +136,10 @@ export default function PresentarEvaluacion() {
                 key={i}
                 onClick={() => elegir(p.id, i)}
                 aria-pressed={elegida}
-                className={`boton-relieve flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left text-[17px] font-bold ${elegida ? "border-navy bg-navy text-white" : "border-borde bg-white"}`}
+                className={`boton-relieve flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-[17px] font-bold ${elegida ? "border-navy bg-navy text-white" : "border-borde bg-white"}`}
                 style={{ ["--sombra" as string]: elegida ? "#0b1426" : "var(--color-borde)" }}
               >
-                <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg border-2 text-sm ${elegida ? "border-white/40" : "border-borde text-texto-suave"}`}>{String.fromCharCode(65 + i)}</span>
+                <span className={`flex size-7 shrink-0 items-center justify-center rounded-lg border text-sm ${elegida ? "border-white/40" : "border-borde text-texto-suave"}`}>{String.fromCharCode(65 + i)}</span>
                 {o}
               </button>
             );
@@ -147,7 +147,7 @@ export default function PresentarEvaluacion() {
         </div>
       </main>
 
-      <footer className="border-t-2 border-gris">
+      <footer className="border-t border-gris">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-5 py-4">
           <Boton variante="secundario" onClick={() => setIndice(indice - 1)} disabled={indice === 0}>
             <ArrowLeft size={18} /> <span className="hidden sm:inline">Anterior</span>

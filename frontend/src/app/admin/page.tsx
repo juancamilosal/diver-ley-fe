@@ -25,10 +25,10 @@ export default function PanelResumen() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-bold text-texto-suave">{usuario.empresa.razonSocial}</p>
+          <p className="text-sm font-medium text-texto-suave">{usuario.empresa.razonSocial}</p>
           <h1 className="text-3xl">Hola, {usuario.nombre.split(" ")[0]}</h1>
         </div>
-        <div className="rounded-2xl border-2 border-dashed border-borde bg-white px-4 py-2 text-sm">
+        <div className="rounded-xl border border-dashed border-borde bg-white px-4 py-2 text-sm lg:hidden">
           Código para tus colaboradores: <span className="font-titulo text-lg font-bold tracking-widest text-verde">{usuario.empresa.codigo}</span>
         </div>
       </div>
@@ -43,7 +43,7 @@ export default function PanelResumen() {
       ) : su.estado === "prueba" ? (
         <Aviso tipo="info">
           Estás en la prueba gratis del plan {su.plan.nombre}: te quedan {su.diasRestantes} días.{" "}
-          <Link href="/admin/suscripcion" className="font-extrabold underline">
+          <Link href="/admin/suscripcion" className="font-semibold underline">
             Activar el plan
           </Link>
         </Aviso>
@@ -60,7 +60,7 @@ export default function PanelResumen() {
               { hecho: datos.evaluaciones.length > 0, t: "Crea una evaluación", d: "Con tiempo y puntaje mínimo.", href: "/admin/evaluaciones", i: <ClipboardCheck size={20} /> },
             ].map((p) => (
               <li key={p.t}>
-                <Link href={p.href} className={`flex h-full gap-3 rounded-2xl border-2 p-4 transition hover:border-verde ${p.hecho ? "border-verde/40 bg-verde-suave" : "border-borde"}`}>
+                <Link href={p.href} className={`flex h-full gap-3 rounded-2xl border p-4 transition hover:border-verde ${p.hecho ? "border-verde/40 bg-verde-suave" : "border-borde"}`}>
                   <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${p.hecho ? "bg-verde text-white" : "bg-gris text-texto-suave"}`}>{p.i}</span>
                   <span>
                     <span className="block font-bold">
@@ -118,7 +118,7 @@ export default function PanelResumen() {
         <Tarjeta className="p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg">Más activos esta semana</h2>
-            <Link href="/admin/colaboradores" className="text-sm font-extrabold text-verde hover:underline">
+            <Link href="/admin/colaboradores" className="text-sm font-semibold text-verde hover:underline">
               Ver todos
             </Link>
           </div>
@@ -136,14 +136,14 @@ export default function PanelResumen() {
       <Tarjeta className="p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg">Evaluaciones recientes</h2>
-          <BotonLink href="/admin/evaluaciones" variante="secundario" className="h-9 px-3 text-xs">
+          <BotonLink href="/admin/evaluaciones" variante="secundario" tamano="chico">
             Gestionar
           </BotonLink>
         </div>
         {datos.evaluaciones.length === 0 ? (
           <p className="text-sm text-texto-suave">Todavía no has creado evaluaciones.</p>
         ) : (
-          <ul className="divide-y-2 divide-gris">
+          <ul className="divide-y divide-gris">
             {datos.evaluaciones.map((e) => (
               <li key={e.id}>
                 <Link href={`/admin/evaluaciones/${e.id}/resultados`} className="flex items-center gap-4 py-3 hover:opacity-80">
@@ -173,7 +173,7 @@ function ListaColaboradores({ lista, vacio, mostrar }: { lista: Resumen["destaca
     <ul className="space-y-3">
       {lista.map((c) => (
         <li key={c.id}>
-          <Link href={`/admin/colaboradores/${c.id}`} className="flex items-center gap-3 rounded-2xl p-1 hover:bg-crema">
+          <Link href={`/admin/colaboradores/${c.id}`} className="flex items-center gap-3 rounded-2xl p-1 hover:bg-fondo">
             <Avatar nombre={c.nombre} tamano={38} color={mostrar === "xp" ? "bg-verde" : "bg-naranja"} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-bold">{c.nombre}</p>

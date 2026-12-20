@@ -94,7 +94,7 @@ export default function Temas() {
           {datos.temas.map((t, i) => (
             <li key={t.id}>
               <Tarjeta className="flex flex-wrap items-center gap-4 p-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-crema font-titulo text-lg font-bold text-texto-suave">{i + 1}</span>
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-fondo font-titulo text-lg font-bold text-texto-suave">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Link href={`/admin/temas/${t.id}`} className="font-titulo text-lg font-bold hover:underline">
@@ -117,7 +117,7 @@ export default function Temas() {
                 </div>
                 <button
                   onClick={() => publicar(t)}
-                  className={`rounded-full px-3 py-1 text-xs font-extrabold uppercase transition ${t.publicado ? "bg-verde-suave text-verde-oscuro hover:bg-verde/20" : "bg-gris text-texto-suave hover:bg-borde"}`}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${t.publicado ? "bg-verde-suave text-verde-oscuro hover:bg-verde/20" : "bg-gris text-texto-suave hover:bg-borde"}`}
                   title={t.publicado ? "Ocultar a los colaboradores" : "Publicar para los colaboradores"}
                 >
                   {t.publicado ? "Publicado" : "Borrador"}

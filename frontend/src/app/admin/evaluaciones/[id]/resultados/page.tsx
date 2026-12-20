@@ -35,7 +35,7 @@ export default function ResultadosEvaluacion() {
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/evaluaciones" className="inline-flex items-center gap-1 text-sm font-extrabold text-verde uppercase hover:underline">
+      <Link href="/admin/evaluaciones" className="inline-flex items-center gap-1 text-sm font-medium text-verde hover:underline">
         <ArrowLeft size={16} /> Evaluaciones
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -64,10 +64,10 @@ export default function ResultadosEvaluacion() {
           {colaboradores.length === 0 ? (
             <p className="px-5 pb-5 text-sm text-texto-suave">No hay colaboradores activos.</p>
           ) : (
-            <ul className="divide-y-2 divide-gris">
+            <ul className="divide-y divide-gris">
               {colaboradores.map((c) => (
                 <li key={c.usuarioId}>
-                  <Link href={`/admin/colaboradores/${c.usuarioId}`} className="flex items-center gap-3 px-5 py-3 hover:bg-crema">
+                  <Link href={`/admin/colaboradores/${c.usuarioId}`} className="flex items-center gap-3 px-5 py-3 hover:bg-fondo">
                     <Avatar nombre={c.nombre} tamano={36} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">{c.nombre}</p>

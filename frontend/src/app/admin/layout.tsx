@@ -22,57 +22,64 @@ function Marco({ children }: { children: ReactNode }) {
   const activo = (href: string) => (href === "/admin" ? ruta === "/admin" : ruta.startsWith(href));
   return (
     <div className="flex min-h-screen flex-1">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r-2 border-borde bg-white p-4 lg:flex">
-        <Link href="/admin" className="mb-8 px-2 pt-2">
-          <Logo tamano={36} conTexto />
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-navy-oscuro px-3 py-5 text-white lg:flex">
+        <Link href="/admin" className="mb-1 px-3">
+          <Logo tamano={34} conTexto claro />
         </Link>
-        <nav className="flex flex-1 flex-col gap-1">
+        <p className="mb-6 truncate px-3 pt-4 text-xs font-medium tracking-[0.14em] text-white/40 uppercase">Administración</p>
+        <nav className="flex flex-1 flex-col gap-0.5">
           {menu.map(({ href, texto, icono: Icono }) => (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-[15px] font-extrabold tracking-wide uppercase transition ${
-                activo(href) ? "border-verde/40 bg-verde-suave text-verde-oscuro" : "border-transparent text-texto-suave hover:bg-gris"
+              aria-current={activo(href) ? "page" : undefined}
+              className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                activo(href) ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"
               }`}
             >
-              <Icono size={22} /> {texto}
+              {activo(href) && <span className="absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-verde-vivo" />}
+              <Icono size={18} className={activo(href) ? "text-menta" : ""} /> {texto}
             </Link>
           ))}
         </nav>
-        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-crema p-3">
-          <Avatar nombre={usuario.nombre} tamano={36} />
+        <div className="mb-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+          <p className="text-[11px] font-medium tracking-wide text-white/45 uppercase">Código de la empresa</p>
+          <p className="font-titulo text-base font-bold tracking-[0.2em] text-menta">{usuario.empresa.codigo}</p>
+        </div>
+        <div className="flex items-center gap-3 border-t border-white/10 px-1 pt-4">
+          <Avatar nombre={usuario.nombre} tamano={34} color="bg-verde" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold">{usuario.nombre}</p>
-            <p className="truncate text-xs text-texto-suave">{usuario.empresa.razonSocial}</p>
+            <p className="truncate text-sm font-semibold">{usuario.nombre}</p>
+            <p className="truncate text-xs text-white/50">{usuario.empresa.razonSocial}</p>
           </div>
-          <button onClick={salir} className="rounded-xl p-2 text-gris-oscuro hover:bg-white hover:text-naranja" aria-label="Cerrar sesión" title="Cerrar sesión">
-            <LogOut size={18} />
+          <button onClick={salir} className="rounded-lg p-2 text-white/50 hover:bg-white/10 hover:text-white" aria-label="Cerrar sesión" title="Cerrar sesión">
+            <LogOut size={17} />
           </button>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Menú para pantallas pequeñas */}
-        <header className="sticky top-0 z-30 border-b-2 border-borde bg-white lg:hidden">
+        <header className="sticky top-0 z-30 bg-navy-oscuro text-white lg:hidden">
           <div className="flex items-center justify-between px-4 py-3">
-            <Logo tamano={32} conTexto />
-            <button onClick={salir} className="rounded-xl p-2 text-gris-oscuro" aria-label="Cerrar sesión">
-              <LogOut size={20} />
+            <Logo tamano={30} conTexto claro />
+            <button onClick={salir} className="rounded-lg p-2 text-white/60" aria-label="Cerrar sesión">
+              <LogOut size={19} />
             </button>
           </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
+          <nav className="flex gap-1 overflow-x-auto px-3 pb-2.5">
             {menu.map(({ href, texto, icono: Icono }) => (
               <Link
                 key={href}
                 href={href}
-                className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold uppercase ${activo(href) ? "bg-verde-suave text-verde-oscuro" : "text-texto-suave"}`}
+                className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium ${activo(href) ? "bg-white/15 text-white" : "text-white/60"}`}
               >
-                <Icono size={16} /> {texto}
+                <Icono size={15} /> {texto}
               </Link>
             ))}
           </nav>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-10 md:py-9">{children}</main>
       </div>
     </div>
   );

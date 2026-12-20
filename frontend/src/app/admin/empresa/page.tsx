@@ -54,7 +54,7 @@ export default function EmpresaPagina() {
           <p className="text-sm font-bold">Código de ingreso de tus colaboradores</p>
           <p className="text-sm text-texto-suave">Lo escriben en la app junto con su documento y contraseña.</p>
         </div>
-        <p className="rounded-2xl border-2 border-dashed border-verde bg-verde-suave px-6 py-2 font-titulo text-3xl font-bold tracking-[0.25em] text-verde-oscuro">{e.codigo}</p>
+        <p className="rounded-2xl border border-dashed border-verde bg-verde-suave px-6 py-2 font-titulo text-3xl font-bold tracking-[0.25em] text-verde-oscuro">{e.codigo}</p>
       </Tarjeta>
 
       <Tarjeta className="p-6">

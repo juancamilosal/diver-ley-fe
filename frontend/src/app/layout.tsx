@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-// Fuentes de la marca (licencia OFL), las mismas de la app móvil.
-const rubik = localFont({
-  src: "../fonts/Rubik.ttf",
-  variable: "--fuente-rubik",
-  weight: "300 900",
+// Fuentes (licencia OFL): Plus Jakarta Sans para títulos e Inter para el texto.
+const titulo = localFont({
+  src: "../fonts/PlusJakartaSans.woff2",
+  variable: "--fuente-titulo",
+  weight: "200 800",
 });
-const nunito = localFont({
-  src: "../fonts/NunitoSans.ttf",
-  variable: "--fuente-nunito",
-  weight: "200 1000",
+const texto = localFont({
+  src: "../fonts/Inter.woff2",
+  variable: "--fuente-texto",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${rubik.variable} ${nunito.variable} h-full antialiased`}>
+    <html lang="es" className={`${titulo.variable} ${texto.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

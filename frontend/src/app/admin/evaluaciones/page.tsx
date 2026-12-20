@@ -117,7 +117,7 @@ export default function Evaluaciones() {
                     </span>
                   )}
                 </div>
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-crema p-3 text-center">
+                <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl bg-fondo p-3 text-center">
                   <div>
                     <p className="font-titulo text-xl font-bold">{e.presentaron}</p>
                     <p className="text-xs text-texto-suave">presentaron</p>
@@ -131,7 +131,7 @@ export default function Evaluaciones() {
                     <p className="text-xs text-texto-suave">promedio</p>
                   </div>
                 </div>
-                <Link href={`/admin/evaluaciones/${e.id}/resultados`} className="mt-4 flex items-center justify-center gap-2 text-sm font-extrabold text-verde uppercase hover:underline">
+                <Link href={`/admin/evaluaciones/${e.id}/resultados`} className="mt-4 flex items-center justify-center gap-2 text-sm font-medium text-verde hover:underline">
                   <BarChart3 size={17} /> Ver resultados
                 </Link>
               </Tarjeta>

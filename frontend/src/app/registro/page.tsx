@@ -92,35 +92,40 @@ export default function Registro() {
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
-        <Link href="/" aria-label="Inicio">
-          <Logo tamano={36} conTexto />
-        </Link>
-        <p className="text-sm text-texto-suave">
-          ¿Ya tienes cuenta?{" "}
-          <Link href="/ingresar" className="font-extrabold text-verde hover:underline">
-            Ingresar
+      <header className="border-b border-borde bg-white">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-4">
+          <Link href="/" aria-label="Inicio">
+            <Logo tamano={34} conTexto />
           </Link>
-        </p>
+          <p className="text-sm text-texto-suave">
+            ¿Ya tienes cuenta?{" "}
+            <Link href="/ingresar" className="font-semibold text-verde hover:underline">
+              Ingresar
+            </Link>
+          </p>
+        </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-16">
-        <h1 className="text-3xl">Suscribe tu empresa</h1>
-        <p className="mt-1 text-texto-suave">En tres pasos tu equipo empieza a estudiar.</p>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-10 pb-16">
+        <p className="text-xs font-semibold tracking-[0.14em] text-verde uppercase">Paso {paso + 1} de 3</p>
+        <h1 className="mt-2 text-3xl">Suscribe tu empresa</h1>
+        <p className="mt-1.5 text-texto-suave">En tres pasos tu equipo empieza a estudiar. 14 días gratis, sin tarjeta.</p>
 
         {/* Pasos */}
-        <ol className="mt-8 mb-8 flex items-center gap-2">
+        <ol className="mt-8 mb-8 grid grid-cols-3 gap-3">
           {pasos.map((p, i) => (
-            <li key={p.t} className="flex flex-1 items-center gap-2">
-              <span
-                className={`flex size-9 shrink-0 items-center justify-center rounded-full font-extrabold ${
-                  i < paso ? "bg-verde text-white" : i === paso ? "bg-navy text-white" : "bg-gris text-gris-oscuro"
-                }`}
-              >
-                {i < paso ? <Check size={18} strokeWidth={3} /> : i + 1}
+            <li key={p.t}>
+              <span className={`block h-1 rounded-full ${i <= paso ? "bg-verde" : "bg-borde"}`} />
+              <span className="mt-3 flex items-center gap-2.5">
+                <span
+                  className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
+                    i < paso ? "bg-verde text-white" : i === paso ? "bg-navy text-white" : "border border-borde bg-white text-gris-oscuro"
+                  }`}
+                >
+                  {i < paso ? <Check size={14} strokeWidth={3} /> : i + 1}
+                </span>
+                <span className={`hidden text-sm sm:block ${i === paso ? "font-semibold text-texto" : "font-medium text-texto-suave"}`}>{p.t}</span>
               </span>
-              <span className={`hidden text-sm font-bold sm:block ${i === paso ? "text-texto" : "text-texto-suave"}`}>{p.t}</span>
-              {i < pasos.length - 1 && <span className={`h-1 flex-1 rounded-full ${i < paso ? "bg-verde" : "bg-gris"}`} />}
             </li>
           ))}
         </ol>
@@ -134,7 +139,7 @@ export default function Registro() {
         {paso === 0 && (
           <Tarjeta className="aparecer p-6 md:p-8">
             <form onSubmit={siguiente} className="grid gap-5 md:grid-cols-2">
-              <h2 className="text-xl md:col-span-2">Datos de la empresa</h2>
+              <h2 className="text-lg md:col-span-2">Datos de la empresa</h2>
               <Campo className="md:col-span-2" etiqueta="Razón social" required value={empresa.razonSocial} onChange={(e) => setEmpresa({ ...empresa, razonSocial: e.target.value })} placeholder="Constructora Andina S.A.S." autoComplete="organization" />
               <Campo etiqueta="NIT" required value={empresa.nit} onChange={(e) => setEmpresa({ ...empresa, nit: e.target.value })} placeholder="900123456-7" ayuda="Con o sin dígito de verificación" />
               <Selector etiqueta="Sector" value={empresa.sector} onChange={(e) => setEmpresa({ ...empresa, sector: e.target.value })} opciones={sectores.map((s) => ({ valor: s, texto: s }))} />
@@ -153,7 +158,7 @@ export default function Registro() {
           <Tarjeta className="aparecer p-6 md:p-8">
             <form onSubmit={siguiente} className="grid gap-5 md:grid-cols-2">
               <div className="md:col-span-2">
-                <h2 className="text-xl">Administrador de la cuenta</h2>
+                <h2 className="text-lg">Administrador de la cuenta</h2>
                 <p className="mt-1 text-sm text-texto-suave">Es quien maneja la suscripción, crea a los colaboradores, los temas y las evaluaciones.</p>
               </div>
               <Campo etiqueta="Nombre completo" required value={admin.nombre} onChange={(e) => setAdmin({ ...admin, nombre: e.target.value })} autoComplete="name" />
@@ -179,19 +184,19 @@ export default function Registro() {
               <button
                 type="button"
                 onClick={() => setPagarAhora(false)}
-                className={`rounded-[20px] border-2 bg-white p-5 text-left transition ${!pagarAhora ? "border-verde ring-4 ring-verde/15" : "border-borde"}`}
+                className={`rounded-2xl border bg-white p-5 text-left shadow-tarjeta transition ${!pagarAhora ? "border-verde ring-4 ring-verde/10" : "border-borde hover:border-gris-oscuro/40"}`}
               >
                 <Gift className="mb-2 text-verde" />
-                <p className="font-titulo text-lg font-bold">Empezar la prueba gratis</p>
+                <p className="font-titulo font-bold">Empezar la prueba gratis</p>
                 <p className="text-sm text-texto-suave">14 días con todo el plan. Pagas desde el panel cuando decidas seguir.</p>
               </button>
               <button
                 type="button"
                 onClick={() => setPagarAhora(true)}
-                className={`rounded-[20px] border-2 bg-white p-5 text-left transition ${pagarAhora ? "border-verde ring-4 ring-verde/15" : "border-borde"}`}
+                className={`rounded-2xl border bg-white p-5 text-left shadow-tarjeta transition ${pagarAhora ? "border-verde ring-4 ring-verde/10" : "border-borde hover:border-gris-oscuro/40"}`}
               >
                 <CreditCard className="mb-2 text-navy" />
-                <p className="font-titulo text-lg font-bold">Pagar ahora</p>
+                <p className="font-titulo font-bold">Pagar ahora</p>
                 <p className="text-sm text-texto-suave">
                   {plan ? `${pesos(periodo === "anual" ? plan.precioAnual : plan.precioMensual)} + IVA, ${periodo === "anual" ? "un año" : "un mes"}.` : "Activa el plan de una vez."}
                 </p>

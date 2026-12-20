@@ -85,7 +85,7 @@ export default function Colaboradores() {
       {lleno && (
         <Aviso tipo="info">
           Llegaste al límite de tu plan.{" "}
-          <Link href="/admin/suscripcion" className="font-extrabold underline">
+          <Link href="/admin/suscripcion" className="font-semibold underline">
             Cambia de plan
           </Link>{" "}
           o desactiva a alguien para agregar más.
@@ -102,7 +102,7 @@ export default function Colaboradores() {
         />
       ) : (
         <Tarjeta className="overflow-hidden">
-          <div className="flex flex-wrap gap-3 border-b-2 border-gris p-4">
+          <div className="flex flex-wrap gap-3 border-b border-gris p-4">
             <label className="relative min-w-60 flex-1">
               <Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-gris-oscuro" />
               <input
@@ -110,10 +110,10 @@ export default function Colaboradores() {
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Buscar por nombre, documento o cargo"
                 aria-label="Buscar colaboradores"
-                className="h-11 w-full rounded-2xl border-2 border-borde pr-3 pl-10 outline-none focus:border-verde"
+                className="h-11 w-full rounded-2xl border border-borde pr-3 pl-10 outline-none focus:border-verde"
               />
             </label>
-            <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Filtrar por área" className="h-11 rounded-2xl border-2 border-borde bg-white px-3 outline-none focus:border-verde">
+            <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Filtrar por área" className="h-11 rounded-2xl border border-borde bg-white px-3 outline-none focus:border-verde">
               <option value="">Todas las áreas</option>
               {areas.map((a) => (
                 <option key={a}>{a}</option>
@@ -133,7 +133,7 @@ export default function Colaboradores() {
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-gris">
+              <tbody className="divide-y divide-gris">
                 {filtrados.map((c) => (
                   <tr key={c.id} className={c.activo ? "" : "opacity-55"}>
                     <td className="px-4 py-3">

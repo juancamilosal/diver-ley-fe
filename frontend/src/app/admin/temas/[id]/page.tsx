@@ -65,7 +65,7 @@ export default function EditorTema() {
 
   return (
     <div className="space-y-6 pb-24">
-      <Link href="/admin/temas" className="inline-flex items-center gap-1 text-sm font-extrabold text-verde uppercase hover:underline">
+      <Link href="/admin/temas" className="inline-flex items-center gap-1 text-sm font-medium text-verde hover:underline">
         <ArrowLeft size={16} /> Temas
       </Link>
       <h1 className="text-3xl">{esNuevo ? "Nuevo tema" : tema.titulo || "Tema"}</h1>
@@ -86,7 +86,7 @@ export default function EditorTema() {
                 key={v}
                 type="button"
                 onClick={() => setTema({ ...tema, tipo: v })}
-                className={`h-12 rounded-2xl border-2 text-sm font-bold ${tema.tipo === v ? "border-verde bg-verde-suave text-verde-oscuro" : "border-borde bg-white"}`}
+                className={`h-12 rounded-2xl border text-sm font-bold ${tema.tipo === v ? "border-verde bg-verde-suave text-verde-oscuro" : "border-borde bg-white"}`}
               >
                 {t}
               </button>
@@ -120,7 +120,7 @@ export default function EditorTema() {
                 value={l.titulo}
                 onChange={(e) => setLeccion(i, { ...l, titulo: e.target.value })}
                 aria-label="Título de la lección"
-                className="h-11 min-w-0 flex-1 rounded-xl border-2 border-transparent px-2 font-titulo text-lg font-bold outline-none hover:border-borde focus:border-verde"
+                className="h-11 min-w-0 flex-1 rounded-xl border border-transparent px-2 font-titulo text-lg font-bold outline-none hover:border-borde focus:border-verde"
               />
               <span className="hidden text-sm text-texto-suave sm:block">{l.preguntas.length} preguntas</span>
               <button type="button" onClick={() => setTema({ ...tema, lecciones: mover(tema.lecciones, i, -1) })} className="rounded-lg p-1.5 text-gris-oscuro hover:bg-gris" aria-label="Subir lección">
@@ -145,7 +145,7 @@ export default function EditorTema() {
               </button>
             </div>
             {abierta === i && (
-              <div className="space-y-3 border-t-2 border-gris p-4">
+              <div className="space-y-3 border-t border-gris p-4">
                 {l.preguntas.map((p, j) => (
                   <EditorPregunta
                     key={j}
@@ -175,7 +175,7 @@ export default function EditorTema() {
       </div>
 
       {/* Barra para guardar */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-borde bg-white/95 backdrop-blur lg:left-64">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-borde bg-white/95 backdrop-blur lg:left-64">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-end gap-3 px-4 py-3 md:px-8">
           <div className="min-w-0 flex-1">
             {error && <p className="text-sm font-bold text-naranja-oscuro">{error}</p>}

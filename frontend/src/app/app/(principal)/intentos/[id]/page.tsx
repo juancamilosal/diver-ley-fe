@@ -25,11 +25,11 @@ export default function RevisionIntento() {
 
   return (
     <div className="space-y-6">
-      <Link href="/app/evaluaciones" className="inline-flex items-center gap-1 text-sm font-extrabold text-verde uppercase hover:underline">
+      <Link href="/app/evaluaciones" className="inline-flex items-center gap-1 text-sm font-medium text-verde hover:underline">
         <ArrowLeft size={16} /> Evaluaciones
       </Link>
 
-      <div className={`rounded-[24px] p-6 text-white ${n.color}`} style={{ boxShadow: `0 5px 0 ${n.sombra}` }}>
+      <div className={`rounded-2xl p-6 text-white ${n.color}`} style={{ boxShadow: `0 5px 0 ${n.sombra}` }}>
         <div className="flex flex-wrap items-center gap-5">
           <div className="flex size-24 shrink-0 flex-col items-center justify-center rounded-full bg-white/20">
             <span className="font-titulo text-3xl font-bold">{c.puntaje}%</span>
@@ -59,7 +59,7 @@ export default function RevisionIntento() {
       {puedeOtra && (
         <Aviso tipo="info">
           Te quedan {r.evaluacion!.intentosMax - r.evaluacion!.intentos} intentos.{" "}
-          <Link href={`/app/evaluacion/${r.evaluacionId}`} className="font-extrabold underline">
+          <Link href={`/app/evaluacion/${r.evaluacionId}`} className="font-semibold underline">
             Intentar de nuevo
           </Link>
         </Aviso>

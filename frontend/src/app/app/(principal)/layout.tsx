@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { EstadoUsuario } from "@/components/EstadoUsuario";
 import { ConProgreso, useProgreso } from "@/components/Progreso";
 import { salir, useUsuario } from "@/components/Sesion";
-import { Aviso, Barra, Logo, Tarjeta } from "@/components/ui";
+import { Aviso, Avatar, Barra, Logo, Tarjeta } from "@/components/ui";
 
 const menu = [
   { href: "/app", texto: "Aprender", icono: Home },
@@ -23,9 +23,9 @@ function MetaDiaria() {
   const cumplida = p.xpHoy >= p.metaDiaria;
   return (
     <Tarjeta className="p-5">
-      <h3 className="text-lg">Meta del día</h3>
+      <h3 className="text-base">Meta del día</h3>
       <div className="mt-3 flex items-center gap-3">
-        <Barra valor={(p.xpHoy / p.metaDiaria) * 100} color={cumplida ? "bg-verde" : "bg-dorado"} alto="h-4" />
+        <Barra valor={(p.xpHoy / p.metaDiaria) * 100} color={cumplida ? "bg-verde" : "bg-dorado"} alto="h-2.5" />
         <span className="shrink-0 font-titulo font-bold">
           {Math.min(p.xpHoy, p.metaDiaria)}/{p.metaDiaria} XP
         </span>
@@ -44,31 +44,40 @@ function Marco({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-1">
       {/* Menú lateral */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r-2 border-borde bg-white p-4 md:flex">
-        <Link href="/app" className="mb-8 px-2 pt-2">
-          <Logo tamano={36} conTexto />
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-borde bg-white px-3 py-5 md:flex">
+        <Link href="/app" className="mb-7 px-3">
+          <Logo tamano={34} conTexto />
         </Link>
-        <nav className="flex flex-1 flex-col gap-1">
+        <nav className="flex flex-1 flex-col gap-0.5">
           {menu.map(({ href, texto, icono: Icono }) => (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-[15px] font-extrabold tracking-wide uppercase transition ${
-                activo(href) ? "border-verde/40 bg-verde-suave text-verde-oscuro" : "border-transparent text-texto-suave hover:bg-gris"
+              aria-current={activo(href) ? "page" : undefined}
+              className={`relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                activo(href) ? "bg-verde-suave text-verde-oscuro" : "text-texto-suave hover:bg-fondo hover:text-texto"
               }`}
             >
-              <Icono size={24} /> {texto}
+              {activo(href) && <span className="absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-verde" />}
+              <Icono size={19} /> {texto}
             </Link>
           ))}
         </nav>
-        <button onClick={salir} className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-extrabold text-texto-suave uppercase hover:bg-gris">
-          <LogOut size={20} /> Salir
-        </button>
+        <div className="flex items-center gap-3 border-t border-borde px-1 pt-4">
+          <Avatar nombre={usuario.nombre} tamano={34} color="bg-verde" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{usuario.nombre}</p>
+            <p className="truncate text-xs text-texto-suave">{usuario.empresa.razonSocial}</p>
+          </div>
+          <button onClick={salir} className="rounded-lg p-2 text-gris-oscuro hover:bg-fondo hover:text-texto" aria-label="Cerrar sesión" title="Cerrar sesión">
+            <LogOut size={17} />
+          </button>
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Encabezado en celular */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b-2 border-borde bg-white px-4 py-3 md:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-borde bg-white px-4 py-3 md:hidden">
           <Logo tamano={32} />
           <EstadoUsuario compacto />
         </header>
@@ -86,7 +95,7 @@ function Marco({ children }: { children: ReactNode }) {
             <MetaDiaria />
             {ruta && (
               <Tarjeta className="p-5">
-                <h3 className="text-lg">Tu avance</h3>
+                <h3 className="text-base">Tu avance</h3>
                 <p className="mt-1 text-sm text-texto-suave">
                   {ruta.progreso.leccionesCompletadas} de {ruta.progreso.totalLecciones} lecciones de {usuario.empresa.razonSocial}
                 </p>
@@ -99,11 +108,11 @@ function Marco({ children }: { children: ReactNode }) {
         </div>
 
         {/* Barra de abajo en celular */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t-2 border-borde bg-white md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-borde bg-white md:hidden">
           {menu.map(({ href, texto, icono: Icono }) => (
-            <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-extrabold ${activo(href) ? "text-verde" : "text-gris-oscuro"}`}>
+            <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${activo(href) ? "text-verde" : "text-gris-oscuro"}`}>
               <span className={`rounded-xl px-4 py-1 ${activo(href) ? "bg-verde-suave" : ""}`}>
-                <Icono size={24} />
+                <Icono size={22} />
               </span>
               {texto}
             </Link>

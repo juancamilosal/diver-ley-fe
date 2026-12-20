@@ -63,7 +63,7 @@ export default function SuscripcionPagina() {
       <Tarjeta className="overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-4 bg-navy p-6 text-white">
           <div>
-            <p className="text-xs font-extrabold tracking-[0.12em] text-menta uppercase">Tu plan</p>
+            <p className="text-xs font-semibold tracking-[0.12em] text-menta uppercase">Tu plan</p>
             <p className="mt-1 font-titulo text-3xl font-bold">{su.plan.nombre}</p>
             <p className="text-white/80">
               {pesos(su.periodo === "anual" ? su.plan.precioAnual : su.plan.precioMensual)} {su.periodo === "anual" ? "al año" : "al mes"} + IVA
@@ -91,7 +91,7 @@ export default function SuscripcionPagina() {
             {su.vigente && <p className="text-sm text-texto-suave">Quedan {su.diasRestantes} días</p>}
           </div>
         </div>
-        <div className="flex flex-wrap gap-3 border-t-2 border-gris p-6">
+        <div className="flex flex-wrap gap-3 border-t border-gris p-6">
           <Boton onClick={() => setCambiando(true)}>
             <CreditCard size={18} /> {su.estado === "prueba" || !su.vigente ? "Activar plan" : "Renovar o cambiar plan"}
           </Boton>
@@ -119,7 +119,7 @@ export default function SuscripcionPagina() {
                   <th className="py-2">Referencia</th>
                 </tr>
               </thead>
-              <tbody className="divide-y-2 divide-gris">
+              <tbody className="divide-y divide-gris">
                 {(su.pagos ?? []).map((p) => (
                   <tr key={p.id}>
                     <td className="py-2.5">{fechaCorta(p.creado)}</td>
