@@ -363,5 +363,17 @@ La contraseña que pone el administrador al crear un colaborador (o al restablec
   - **Producción** (rama `main`, `https://diverley.valkiriacode.com`): llaves de **producción** y
     webhook en modo productivo. Pagos reales.
   - Los cambios se prueban en `develop` y pasan a `main` cuando se aprueban.
-- **Pruebas locales:** sin `MP_ACCESS_TOKEN` todo funciona con la pasarela simulada. `go test` prueba el
-  flujo completo contra un Mercado Pago falso (`internal/api/pagos_test.go`).
+- **Pruebas locales:** sin `MP_ACCESS_TOKEN` la pasarela es **simulada**: aprueba el pago al instante y
+  se entra de una vez, sin pasar por Mercado Pago. `go test` prueba el flujo completo contra un Mercado
+  Pago falso (`internal/api/pagos_test.go`).
+- **Mercado Pago de prueba en local:** correr la API con las llaves de **prueba** y la dirección local:
+
+  ```bash
+  cd backend && DATABASE_URL=postgres://postgres@localhost:5432/diverley?sslmode=disable \
+    URL_PUBLICA=http://localhost:3000 SITIO_PRUEBAS=true MP_ACCESS_TOKEN=<llave de prueba> go run ./cmd/api
+  ```
+
+  Con Docker, lo mismo va en el `.env` (`URL_PUBLICA=http://localhost:3000`, `MP_ACCESS_TOKEN`,
+  `SITIO_PRUEBAS=true`). Mercado Pago no puede avisar a `localhost` ni volver solo a una dirección
+  http: después de pagar se toca "Volver al sitio" y la página de suscripción confirma el pago
+  consultando a Mercado Pago.

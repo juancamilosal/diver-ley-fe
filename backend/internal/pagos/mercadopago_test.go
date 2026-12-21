@@ -21,6 +21,7 @@ func TestMercadoPago(t *testing.T) {
 		}
 		switch {
 		case r.Method == "POST" && r.URL.Path == "/checkout/preferences":
+			recibida = preferencia{}
 			_ = json.NewDecoder(r.Body).Decode(&recibida)
 			_, _ = w.Write([]byte(`{"id":"pref-1","init_point":"https://www.mercadopago.com.co/checkout/v1/redirect?pref_id=pref-1"}`))
 		case r.URL.Path == "/v1/payments/123":
@@ -52,6 +53,16 @@ func TestMercadoPago(t *testing.T) {
 	if recibida.ExternalReference != "pago-1" || recibida.Items[0].UnitPrice != 120000 || recibida.Items[0].CurrencyID != "COP" ||
 		recibida.AutoReturn != "approved" || recibida.NotificationURL == "" || recibida.StatementDesc != "DIVERLEY" {
 		t.Fatalf("preferencia: %+v", recibida)
+	}
+
+	// En local (http) no hay aviso ni regreso automático: se confirma al volver.
+	local := mp
+	local.URLAvisos = "http://localhost:3000/api/pagos/mercadopago"
+	if _, err := local.Iniciar(ctx, Cobro{PagoID: "pago-2", Descripcion: "Plan", Valor: 1, Volver: "http://localhost:3000/admin/suscripcion?pago=pago-2"}); err != nil {
+		t.Fatal(err)
+	}
+	if recibida.NotificationURL != "" || recibida.AutoReturn != "" || recibida.BackURLs["success"] == "" {
+		t.Fatalf("preferencia local: %+v", recibida)
 	}
 
 	c, err := mp.Consultar(ctx, "123")

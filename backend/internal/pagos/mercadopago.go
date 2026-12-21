@@ -115,9 +115,13 @@ func (m MercadoPago) Iniciar(ctx context.Context, c Cobro) (Inicio, error) {
 			UnitPrice: float64(c.Valor), CurrencyID: "COP",
 		}},
 		ExternalReference: c.PagoID,
-		NotificationURL:   m.URLAvisos,
 		StatementDesc:     m.TextoExtracto,
 		Metadata:          map[string]string{"empresa_id": c.EmpresaID},
+	}
+	// Mercado Pago solo avisa a direcciones públicas https. En local
+	// (http://localhost:3000) no se manda: el pago se confirma al volver.
+	if strings.HasPrefix(m.URLAvisos, "https://") {
+		p.NotificationURL = m.URLAvisos
 	}
 	if c.Volver != "" {
 		p.BackURLs = map[string]string{"success": c.Volver, "pending": c.Volver, "failure": c.Volver}
