@@ -134,7 +134,6 @@ func (s *Servidor) rutasPlataforma(m *http.ServeMux) {
 	p("DELETE /api/plataforma/usuarios/{id}", s.plataformaEliminarUsuario)
 	p("POST /api/plataforma/usuarios/{id}/clave", s.plataformaClave)
 	p("GET /api/plataforma/pagos", s.plataformaPagos)
-	p("GET /api/plataforma/pagos/{id}/cuenta-cobro", s.cuentaDeCobroPlataforma)
 }
 
 func (s *Servidor) plataformaYo(w http.ResponseWriter, r *http.Request, ses *auth.Sesion) error {
@@ -179,7 +178,7 @@ func (s *Servidor) empresasPlataforma(ctx context.Context, id string) ([]Empresa
 			(select count(*) from usuarios u where u.empresa_id = e.id and u.rol = 'admin')::int,
 			a.nombre, a.email,
 			(select max(p.fecha) from practicas p join usuarios u on u.id = p.usuario_id where u.empresa_id = e.id),
-			(select coalesce(sum(valor), 0) from pagos g where g.empresa_id = e.id and g.estado = 'aprobado' and not g.prueba)::int
+			(select coalesce(sum(valor), 0) from pagos g where g.empresa_id = e.id and g.estado = 'aprobado')::int
 		from empresas e
 		join suscripciones su on su.empresa_id = e.id
 		join planes pl on pl.id = su.plan_id
@@ -425,7 +424,7 @@ func (s *Servidor) plataformaCrearEmpresa(w http.ResponseWriter, r *http.Request
 		values ($1, $2, $3, $4, $5, $6)`, empresaID, plan.ID, p.Suscripcion.Estado, p.Suscripcion.Periodo, s.ahora(), fin); err != nil {
 		return err
 	}
-	if err := insertarPagoManual(ctx, tx, empresaID, plan.ID, &p.Suscripcion, s.sitioPruebas); err != nil {
+	if err := insertarPagoManual(ctx, tx, empresaID, plan.ID, &p.Suscripcion); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(ctx, `insert into usuarios (empresa_id, rol, nombre, email, documento, cargo, area, clave_hash, clave_provisional)
@@ -469,9 +468,7 @@ func insertarEmpresa(ctx context.Context, tx pgx.Tx, e datosEmpresa) (string, er
 	return id, err
 }
 
-// insertarPagoManual registra un pago recibido por fuera de la pasarela. En el
-// servicio de pruebas queda marcado como de prueba.
-func insertarPagoManual(ctx context.Context, tx pgx.Tx, empresaID, planID string, d *datosSuscripcion, prueba bool) error {
+func insertarPagoManual(ctx context.Context, tx pgx.Tx, empresaID, planID string, d *datosSuscripcion) error {
 	if d.Pago == nil {
 		return nil
 	}
@@ -479,8 +476,8 @@ func insertarPagoManual(ctx context.Context, tx pgx.Tx, empresaID, planID string
 	if ref == "" {
 		ref = "Registrado por el administrador de la plataforma"
 	}
-	_, err := tx.Exec(ctx, `insert into pagos (empresa_id, plan_id, periodo, valor, estado, proveedor, referencia, prueba)
-		values ($1, $2, $3, $4, 'aprobado', 'manual', $5, $6)`, empresaID, planID, d.Periodo, d.Pago.Valor, ref, prueba)
+	_, err := tx.Exec(ctx, `insert into pagos (empresa_id, plan_id, periodo, valor, estado, proveedor, referencia)
+		values ($1, $2, $3, $4, 'aprobado', 'manual', $5)`, empresaID, planID, d.Periodo, d.Pago.Valor, ref)
 	return err
 }
 
@@ -550,7 +547,7 @@ func (s *Servidor) plataformaSuscripcion(w http.ResponseWriter, r *http.Request,
 	if tag.RowsAffected() == 0 {
 		return noEncontrado("La empresa")
 	}
-	if err := insertarPagoManual(ctx, tx, id, plan.ID, &d, s.sitioPruebas); err != nil {
+	if err := insertarPagoManual(ctx, tx, id, plan.ID, &d); err != nil {
 		return err
 	}
 	if err := tx.Commit(ctx); err != nil {
@@ -720,7 +717,8 @@ type PagoPlataforma struct {
 }
 
 func (s *Servidor) pagosPlataforma(ctx context.Context, limite int) ([]PagoPlataforma, error) {
-	filas, err := s.db.Query(ctx, `select `+columnasPago+`, e.id, e.razon_social
+	filas, err := s.db.Query(ctx, `select g.id, g.plan_id, g.periodo, g.valor, g.estado, g.proveedor, g.referencia,
+			g.creado, e.id, e.razon_social
 		from pagos g join empresas e on e.id = g.empresa_id
 		order by g.creado desc limit $1`, limite)
 	if err != nil {
@@ -728,7 +726,8 @@ func (s *Servidor) pagosPlataforma(ctx context.Context, limite int) ([]PagoPlata
 	}
 	ps, err := pgx.CollectRows(filas, func(f pgx.CollectableRow) (PagoPlataforma, error) {
 		var p PagoPlataforma
-		err := f.Scan(append(p.destinos(), &p.EmpresaID, &p.Empresa)...)
+		err := f.Scan(&p.ID, &p.PlanID, &p.Periodo, &p.Valor, &p.Estado, &p.Proveedor, &p.Referencia,
+			&p.Creado, &p.EmpresaID, &p.Empresa)
 		return p, err
 	})
 	if ps == nil {
@@ -817,7 +816,7 @@ func (s *Servidor) plataformaResumen(w http.ResponseWriter, r *http.Request, _ *
 	if err := s.db.QueryRow(ctx, `select
 			coalesce(sum(valor) filter (where creado >= $1), 0)::int,
 			coalesce(sum(valor), 0)::int
-		from pagos where estado = 'aprobado' and not prueba`, inicioMes).Scan(&res.IngresosMes, &res.IngresosTotal); err != nil {
+		from pagos where estado = 'aprobado'`, inicioMes).Scan(&res.IngresosMes, &res.IngresosTotal); err != nil {
 		return err
 	}
 	if err := s.db.QueryRow(ctx, `select count(*)::int from practicas where fecha >= $1`,

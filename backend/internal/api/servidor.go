@@ -17,7 +17,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/juancamilosal/diver-ley-fe/backend/internal/auth"
-	"github.com/juancamilosal/diver-ley-fe/backend/internal/cobro"
 	"github.com/juancamilosal/diver-ley-fe/backend/internal/pagos"
 )
 
@@ -29,9 +28,6 @@ type Servidor struct {
 	db           *pgxpool.Pool
 	firmador     *auth.Firmador
 	pagos        pagos.Proveedor
-	urlPublica   string
-	emisor       cobro.Emisor
-	sitioPruebas bool
 	cookieSegura bool
 	confiarProxy bool
 	ahora        func() time.Time
@@ -39,15 +35,9 @@ type Servidor struct {
 }
 
 type Opciones struct {
-	DB      *pgxpool.Pool
-	Secreto string
-	Pagos   pagos.Proveedor
-	// URLPublica de la web, sin "/" al final (para volver de la pasarela).
-	URLPublica string
-	// Emisor de las cuentas de cobro; sin nombre y documento no se emiten.
-	Emisor cobro.Emisor
-	// SitioPruebas: despliegue de desarrollo, con pagos de prueba.
-	SitioPruebas bool
+	DB           *pgxpool.Pool
+	Secreto      string
+	Pagos        pagos.Proveedor
 	CookieSegura bool
 	// ConfiarProxy: leer la IP de X-Forwarded-For (solo detrás de un proxy propio).
 	ConfiarProxy bool
@@ -65,9 +55,6 @@ func Nuevo(o Opciones) *Servidor {
 		db:           o.DB,
 		firmador:     auth.NuevoFirmador(o.Secreto),
 		pagos:        o.Pagos,
-		urlPublica:   strings.TrimRight(o.URLPublica, "/"),
-		emisor:       o.Emisor,
-		sitioPruebas: o.SitioPruebas,
 		cookieSegura: o.CookieSegura,
 		confiarProxy: o.ConfiarProxy,
 		ahora:        o.Ahora,
@@ -89,8 +76,6 @@ func (s *Servidor) Rutas() http.Handler {
 	m.Handle("POST /api/auth/ingresar", s.limitar(http.HandlerFunc(s.ingresar)))
 	m.Handle("POST /api/auth/ingresar-codigo", s.limitar(http.HandlerFunc(s.ingresarConCodigo)))
 	m.HandleFunc("POST /api/auth/salir", s.salir)
-	m.HandleFunc("GET /api/pagos/config", s.configPagos)
-	m.HandleFunc("POST /api/pagos/mercadopago", s.avisoMercadoPago)
 
 	// Cualquier usuario con sesión.
 	m.Handle("GET /api/yo", s.conSesion(s.yo))
@@ -104,8 +89,6 @@ func (s *Servidor) Rutas() http.Handler {
 	admin("GET /api/admin/suscripcion", s.verSuscripcion)
 	admin("POST /api/admin/suscripcion/pagar", s.pagarSuscripcion)
 	admin("POST /api/admin/suscripcion/cancelar", s.cancelarSuscripcion)
-	admin("POST /api/admin/pagos/{id}/verificar", s.verificarPago)
-	admin("GET /api/admin/pagos/{id}/cuenta-cobro", s.cuentaDeCobroEmpresa)
 	admin("GET /api/admin/colaboradores", s.listarColaboradores)
 	admin("POST /api/admin/colaboradores", s.crearColaborador)
 	admin("GET /api/admin/colaboradores/{id}", s.verColaborador)

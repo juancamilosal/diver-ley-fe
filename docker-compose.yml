@@ -17,27 +17,11 @@ services:
   api:
     build: ./backend
     environment:
-      # Por defecto, la base de este mismo compose. El servicio de pruebas la
-      # cambia por la de producción (comparten la base).
-      DATABASE_URL: ${DATABASE_URL:-postgres://postgres:${POSTGRES_PASSWORD}@db:5432/diverley?sslmode=disable}
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/diverley?sslmode=disable
       JWT_SECRETO: ${JWT_SECRETO:?Define JWT_SECRETO en .env}
       # Administrador de la plataforma (ve y administra todas las empresas).
       PLATAFORMA_CORREO: ${PLATAFORMA_CORREO:-}
       PLATAFORMA_CLAVE: ${PLATAFORMA_CLAVE:-}
-      # Pagos con Mercado Pago. Sin MP_ACCESS_TOKEN los pagos son simulados.
-      URL_PUBLICA: ${URL_PUBLICA:-}
-      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
-      MP_SECRETO_WEBHOOK: ${MP_SECRETO_WEBHOOK:-}
-      # "true" solo en el servicio de pruebas (llaves de prueba de Mercado Pago).
-      SITIO_PRUEBAS: ${SITIO_PRUEBAS:-}
-      # Datos de quien cobra, para la cuenta de cobro en PDF.
-      COBRO_NOMBRE: ${COBRO_NOMBRE:-}
-      COBRO_DOCUMENTO: ${COBRO_DOCUMENTO:-}
-      COBRO_CIUDAD: ${COBRO_CIUDAD:-}
-      COBRO_DIRECCION: ${COBRO_DIRECCION:-}
-      COBRO_TELEFONO: ${COBRO_TELEFONO:-}
-      COBRO_CORREO: ${COBRO_CORREO:-}
-      COBRO_NOTA: ${COBRO_NOTA:-}
       ENTORNO: produccion
       COOKIE_SEGURA: "true"
       CONFIAR_PROXY: "true"

@@ -2,7 +2,7 @@
 // misma de la demo móvil) con colaboradores, temas, una evaluación y
 // avance de las últimas dos semanas.
 //
-// Uso: DATABASE_URL=... go run ./cmd/semilla (o con POSTGRES_PASSWORD dentro del compose)
+// Uso: DATABASE_URL=... go run ./cmd/semilla
 //
 // Si la empresa ya existe, la borra y la crea de nuevo.
 package main
@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"log"
 	"math/rand/v2"
+	"os"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -52,11 +53,7 @@ var personas = []persona{
 
 func main() {
 	ctx := context.Background()
-	url, err := db.URLDesdeEntorno()
-	if err != nil {
-		log.Fatal(err)
-	}
-	pool, err := db.Conectar(ctx, url)
+	pool, err := db.Conectar(ctx, os.Getenv("DATABASE_URL"))
 	if err != nil {
 		log.Fatal(err)
 	}

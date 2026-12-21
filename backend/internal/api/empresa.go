@@ -3,13 +3,13 @@ package api
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"github.com/juancamilosal/diver-ley-fe/backend/internal/auth"
+	"github.com/juancamilosal/diver-ley-fe/backend/internal/pagos"
 )
 
 type Empresa struct {
@@ -69,10 +69,6 @@ type Suscripcion struct {
 	Usados   int       `json:"colaboradoresActivos"`
 	Pagos    []Pago    `json:"pagos"`
 	Planes   []Plan    `json:"planes"`
-	// Pasarela activa: "simulado" o "mercadopago".
-	Pasarela string `json:"pasarela"`
-	// CuentaCobro: los pagos aprobados tienen cuenta de cobro en PDF.
-	CuentaCobro bool `json:"cuentaCobro"`
 }
 
 type Pago struct {
@@ -84,21 +80,6 @@ type Pago struct {
 	Proveedor  string    `json:"proveedor"`
 	Referencia string    `json:"referencia"`
 	Creado     time.Time `json:"creado"`
-	// Detalle del proveedor, por ejemplo "rejected cc_rejected_insufficient_amount".
-	Detalle     string `json:"detalle"`
-	IDProveedor string `json:"idProveedor"`
-	NumeroCobro *int   `json:"numeroCobro"`
-	// Prueba: lo hizo el servicio de pruebas; no es un pago real.
-	Prueba bool `json:"prueba"`
-}
-
-// columnasPago y escanearPago leen un pago igual en todas las consultas.
-const columnasPago = `g.id, g.plan_id, g.periodo, g.valor, g.estado, g.proveedor, g.referencia, g.creado,
-	g.detalle, coalesce(g.id_proveedor, ''), g.numero_cobro, g.prueba`
-
-func (p *Pago) destinos() []any {
-	return []any{&p.ID, &p.PlanID, &p.Periodo, &p.Valor, &p.Estado, &p.Proveedor, &p.Referencia, &p.Creado,
-		&p.Detalle, &p.IDProveedor, &p.NumeroCobro, &p.Prueba}
 }
 
 func (s *Servidor) colaboradoresActivos(ctx context.Context, q interface {
@@ -129,30 +110,24 @@ func (s *Servidor) suscripcion(ctx context.Context, empresaID string) (Suscripci
 	if su.Usados, err = s.colaboradoresActivos(ctx, s.db, empresaID); err != nil {
 		return su, err
 	}
-	// Un pago pendiente sin intento en la pasarela (abrió la página y no
-	// pagó) deja de mostrarse al día siguiente.
-	filas, err := s.db.Query(ctx, `select `+columnasPago+` from pagos g where g.empresa_id = $1
-		and not (g.estado = 'pendiente' and g.id_proveedor is null and g.creado < now() - interval '1 day')
-		order by g.creado desc limit 50`, empresaID)
+	filas, err := s.db.Query(ctx, `select id, plan_id, periodo, valor, estado, proveedor, referencia, creado
+		from pagos where empresa_id = $1 order by creado desc limit 50`, empresaID)
 	if err != nil {
 		return su, err
 	}
 	su.Pagos, err = pgx.CollectRows(filas, func(f pgx.CollectableRow) (Pago, error) {
 		var p Pago
-		err := f.Scan(p.destinos()...)
+		err := f.Scan(&p.ID, &p.PlanID, &p.Periodo, &p.Valor, &p.Estado, &p.Proveedor, &p.Referencia, &p.Creado)
 		return p, err
 	})
 	if err != nil {
 		return su, err
 	}
 	su.Planes, err = s.planes(ctx)
-	su.Pasarela = s.pagos.Nombre()
-	su.CuentaCobro = s.emisor.Completo()
 	return su, err
 }
 
 func (s *Servidor) verSuscripcion(w http.ResponseWriter, r *http.Request, ses *auth.Sesion) error {
-	s.sincronizarPendientes(r.Context(), ses.EmpresaID)
 	su, err := s.suscripcion(r.Context(), ses.EmpresaID)
 	if err != nil {
 		return err
@@ -161,9 +136,22 @@ func (s *Servidor) verSuscripcion(w http.ResponseWriter, r *http.Request, ses *a
 	return nil
 }
 
-// pagarSuscripcion renueva el plan actual o cambia a otro. Con Mercado Pago
-// devuelve la página de pago y el plan se activa cuando se aprueba (ver
-// aplicarPago).
+func (s *Servidor) cobrar(ctx context.Context, empresaID string, plan Plan, periodo string) (resultadoPago, error) {
+	valor := valorPeriodo(plan, periodo)
+	res, err := s.pagos.Cobrar(ctx, pagos.Cobro{
+		EmpresaID:   empresaID,
+		Descripcion: fmt.Sprintf("DiverLey plan %s (%s)", plan.Nombre, periodo),
+		Valor:       valor,
+	})
+	if err != nil {
+		return resultadoPago{}, fmt.Errorf("cobro: %w", err)
+	}
+	return resultadoPago{Estado: res.Estado, Referencia: res.Referencia, Valor: valor}, nil
+}
+
+// pagarSuscripcion renueva el plan actual o cambia a otro.
+// Si es el mismo plan y sigue vigente, el periodo nuevo empieza al final del
+// actual; si cambia de plan, empieza hoy.
 func (s *Servidor) pagarSuscripcion(w http.ResponseWriter, r *http.Request, ses *auth.Sesion) error {
 	ctx := r.Context()
 	var p struct {
@@ -188,17 +176,29 @@ func (s *Servidor) pagarSuscripcion(w http.ResponseWriter, r *http.Request, ses 
 		return invalido(fmt.Sprintf("Tienes %d colaboradores activos y el plan %s permite %d. Desactiva algunos antes de cambiar.",
 			actual.Usados, plan.Nombre, plan.MaxColaboradores))
 	}
-	ini, err := s.iniciarPago(ctx, ses.EmpresaID, plan, p.Periodo)
-	if err != nil {
-		slog.Error("no se pudo iniciar el pago", "empresa", ses.EmpresaID, "error", err)
-		return fallo(http.StatusBadGateway, "No pudimos abrir la página de pago. Intenta de nuevo en unos minutos.")
-	}
-	su, err := s.suscripcion(ctx, ses.EmpresaID)
+	res, err := s.cobrar(ctx, ses.EmpresaID, plan, p.Periodo)
 	if err != nil {
 		return err
 	}
-	responder(w, http.StatusOK, respuestaPago{Suscripcion: su, PagoID: ini.ID, PagoEstado: ini.Estado, PagoURL: ini.URL})
-	return nil
+	ahora := s.ahora()
+	if _, err := s.db.Exec(ctx, `insert into pagos (empresa_id, plan_id, periodo, valor, estado, proveedor, referencia)
+		values ($1, $2, $3, $4, $5, $6, $7)`,
+		ses.EmpresaID, plan.ID, p.Periodo, res.Valor, res.Estado, s.pagos.Nombre(), res.Referencia); err != nil {
+		return err
+	}
+	if res.Estado != "aprobado" {
+		return fallo(http.StatusPaymentRequired, "El pago no fue aprobado")
+	}
+	inicio := ahora
+	if plan.ID == actual.Plan.ID && actual.Estado != "prueba" && actual.Vigente {
+		inicio = actual.Fin
+	}
+	if _, err := s.db.Exec(ctx, `update suscripciones set plan_id = $1, estado = 'activa', periodo = $2,
+		inicio = least(inicio, $3), fin = $4, actualizada = now() where empresa_id = $5`,
+		plan.ID, p.Periodo, ahora, finPeriodo(inicio, p.Periodo), ses.EmpresaID); err != nil {
+		return err
+	}
+	return s.verSuscripcion(w, r, ses)
 }
 
 // cancelarSuscripcion: no se renueva, pero sigue funcionando hasta el fin

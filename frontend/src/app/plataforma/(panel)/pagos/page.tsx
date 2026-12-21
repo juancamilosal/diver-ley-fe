@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { EstadoPago, MedioPago } from "@/components/Plataforma";
-import { Aviso, Cargando, Tarjeta } from "@/components/ui";
+import { Aviso, Cargando, Insignia, Tarjeta } from "@/components/ui";
 import { fechaHora, pesos } from "@/lib/formato";
 import type { PagoPlataforma } from "@/lib/plataforma";
 import { useDatos } from "@/lib/useDatos";
@@ -11,7 +10,7 @@ export default function PagosPlataforma() {
   const { datos, error } = useDatos<PagoPlataforma[]>("/plataforma/pagos");
   if (error) return <Aviso>{error.message}</Aviso>;
   if (!datos) return <Cargando />;
-  const aprobado = datos.filter((p) => p.estado === "aprobado" && !p.prueba).reduce((t, p) => t + p.valor, 0);
+  const aprobado = datos.filter((p) => p.estado === "aprobado").reduce((t, p) => t + p.valor, 0);
 
   return (
     <div className="space-y-6">
@@ -51,10 +50,10 @@ export default function PagosPlataforma() {
                     </td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{pesos(p.valor)}</td>
                     <td className="px-4 py-3">
-                      <EstadoPago pago={p} />
+                      <Insignia color={p.estado === "aprobado" ? "bg-verde-suave text-verde-oscuro" : "bg-naranja-suave text-naranja-oscuro"}>{p.estado}</Insignia>
                     </td>
                     <td className="px-4 py-3 text-texto-suave">
-                      <MedioPago pago={p} />
+                      {p.proveedor} · {p.referencia}
                     </td>
                   </tr>
                 ))}

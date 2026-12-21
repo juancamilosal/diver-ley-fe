@@ -1,11 +1,11 @@
 "use client";
 
-import { Building2, Check, Copy, CreditCard, FileText, KeyRound, LayoutDashboard, LogOut, Pencil, Trash2, Users } from "lucide-react";
+import { Building2, Check, Copy, CreditCard, KeyRound, LayoutDashboard, LogOut, Pencil, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar, Aviso, Boton, Campo, CampoNIT, Cargando, Confirmar, Insignia, Interruptor, Logo, Modal, Selector } from "@/components/ui";
-import { api, type Empresa, type Pago, type Plan, type Suscripcion } from "@/lib/api";
+import { api, type Empresa, type Plan, type Suscripcion } from "@/lib/api";
 import { pesos } from "@/lib/formato";
 import { hoyBogota, sumarFecha, ultimoDia, type AdminPlataforma } from "@/lib/plataforma";
 
@@ -113,44 +113,6 @@ export function MarcoPlataforma({ children }: { children: ReactNode }) {
 
 // ---------------------------------------------------------------------------
 // Planes (los carga una vez cada formulario)
-
-const coloresPago: Record<string, string> = {
-  aprobado: "bg-verde-suave text-verde-oscuro",
-  pendiente: "bg-dorado-suave text-dorado-oscuro",
-  rechazado: "bg-naranja-suave text-naranja-oscuro",
-  reembolsado: "bg-gris text-texto-suave",
-};
-
-/** Estado del pago, con el detalle de la pasarela al pasar el mouse. */
-export function EstadoPago({ pago }: { pago: Pago }) {
-  return (
-    <span title={pago.detalle || undefined} className="inline-flex gap-1">
-      <Insignia color={coloresPago[pago.estado] ?? coloresPago.rechazado}>{pago.estado}</Insignia>
-      {pago.prueba && <Insignia color="bg-casco text-navy">prueba</Insignia>}
-    </span>
-  );
-}
-
-/** Medio, referencia y enlace a la cuenta de cobro en PDF. */
-export function MedioPago({ pago }: { pago: Pago }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span>
-        {pago.proveedor === "mercadopago" ? "Mercado Pago" : pago.proveedor} · {pago.idProveedor || pago.referencia}
-      </span>
-      {(pago.numeroCobro != null || (pago.prueba && pago.estado === "aprobado")) && (
-        <a
-          href={`/api/plataforma/pagos/${pago.id}/cuenta-cobro`}
-          target="_blank"
-          rel="noopener"
-          className="inline-flex items-center gap-1 font-semibold text-verde hover:text-verde-oscuro"
-        >
-          <FileText size={14} /> Cuenta de cobro {pago.numeroCobro != null ? `N.º ${String(pago.numeroCobro).padStart(4, "0")}` : "de prueba"}
-        </a>
-      )}
-    </div>
-  );
-}
 
 export function usePlanes() {
   const [planes, setPlanes] = useState<Plan[]>([]);

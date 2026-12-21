@@ -27,8 +27,7 @@ backend/   API en Go (net/http, pgx, PostgreSQL, JWT)
   internal/api        rutas y lógica de cada pantalla
   internal/juego      reglas del juego (XP, racha, niveles, calificación)
   internal/plantilla  contenido de ejemplo tomado de la app móvil
-  internal/pagos      pasarela de pagos: Mercado Pago (Checkout Pro) o simulada
-  internal/cobro      cuenta de cobro en PDF de cada pago aprobado
+  internal/pagos      pasarela de pagos (por ahora simulada)
   internal/db         conexión y migraciones (se aplican al arrancar)
 frontend/  web en Next.js 16 (App Router, Tailwind 4; fuentes Plus Jakarta Sans e Inter)
   src/app/            páginas: inicio, registro, ingresar, /admin y /app
@@ -36,31 +35,22 @@ frontend/  web en Next.js 16 (App Router, Tailwind 4; fuentes Plus Jakarta Sans 
   src/lib/            cliente de la API, formatos y la sesión de lección
 ```
 
-El navegador llama a `/api/*` en el mismo dominio y Next lo reenvía a la API (`API_URL`). El reenvío
-está en `src/proxy.ts` y lee `API_URL` al correr, no al compilar: la misma imagen sirve para cualquier
-API.
+El navegador llama a `/api/*` en el mismo dominio y Next lo reenvía a la API (`API_URL`).
 La sesión va en la cookie `diverley_sesion` (httpOnly). La app móvil puede usar el mismo
 token con `Authorization: Bearer`.
 
-## Correr la web en local sin Go ni Docker
+## Correr la web en local con la API del servidor
 
-Solo hace falta Node 22 (https://nodejs.org/).
+Solo hace falta Node 22 (https://nodejs.org/). No usa Docker, Go ni PostgreSQL.
 
 - **Windows:** doble clic en `iniciar-con-servidor.bat`.
 - **Mac:** doble clic en `iniciar-con-servidor.command` (la primera vez: clic derecho > Abrir).
 - **Desde la terminal:** `cd frontend && npm install && npm run servidor`.
 
-La web queda en http://localhost:3000 y reenvía `/api` a `API_URL`. **Por defecto es la API local**
-(`http://localhost:8080`, ver [Correr en local](#correr-en-local)), con su propia base.
+La web queda en http://localhost:3000 y reenvía `/api` a https://diverley.valkiriacode.com
+(se cambia con `API_URL`). Ojo:
 
-Antes el valor por defecto era https://diverley.valkiriacode.com: por eso una empresa registrada desde
-`localhost:3000` quedó en la base de producción. Para usar una API publicada hay que pedirlo a
-propósito, sabiendo que **producción y pruebas usan la base real**:
-
-```bash
-API_URL=https://diverley-pruebas.valkiriacode.com npm run servidor
-```
-
+- Lo que se cambie se guarda en los datos reales del servidor.
 - Usar Chrome, Edge o Firefox: la cookie de sesión del servidor es solo HTTPS y Safari no la
   acepta en `localhost`.
 - La API del servidor debe tener la misma versión que la web local (dar Redeploy en Coolify).
@@ -91,18 +81,12 @@ La web queda en http://localhost:3000 y la API en http://localhost:8080.
 
 | Variable | Uso |
 |---|---|
-| `DATABASE_URL` | Conexión a PostgreSQL. Si falta, la API usa la base `db` con `POSTGRES_PASSWORD`. En `docker-compose.yml` ya va armada; en el recurso de pruebas apunta a la base de producción (ver abajo). |
+| `DATABASE_URL` | Conexión a PostgreSQL (obligatoria). |
 | `JWT_SECRETO` | Secreto de las sesiones. Obligatorio con `ENTORNO=produccion`. |
 | `PUERTO` | Puerto (8080 por defecto). |
 | `COOKIE_SEGURA` | `true` en producción (solo HTTPS). |
 | `PLATAFORMA_CORREO` y `PLATAFORMA_CLAVE` | Administrador de la plataforma. Al arrancar, la API lo crea o le pone esa clave (mínimo 8 caracteres). |
 | `CONFIAR_PROXY` | `true` si la API está detrás de la web o de un proxy (usa `X-Forwarded-For` para el límite de intentos de ingreso). |
-| `URL_PUBLICA` | Dirección de la web, por ejemplo `https://diverley.valkiriacode.com`. Obligatoria con Mercado Pago. |
-| `MP_ACCESS_TOKEN` | Access Token de Mercado Pago (de prueba o de producción). Sin él los pagos son simulados y se aprueban solos. |
-| `SITIO_PRUEBAS` | `true` solo en el servicio de pruebas: la web muestra la franja "Sitio de pruebas · los pagos no son reales". |
-| `MP_SECRETO_WEBHOOK` | Clave secreta de los webhooks de Mercado Pago, para revisar la firma de cada aviso. |
-| `COBRO_NOMBRE`, `COBRO_DOCUMENTO` | Quien cobra, para la cuenta de cobro en PDF. Sin los dos no se emiten. |
-| `COBRO_CIUDAD`, `COBRO_DIRECCION`, `COBRO_TELEFONO`, `COBRO_CORREO`, `COBRO_NOTA` | Opcionales, para la cuenta de cobro. |
 
 ### Demo (después de `cmd/semilla`)
 
@@ -146,48 +130,6 @@ servirla con HTTPS.
 2. En las variables, definir `POSTGRES_PASSWORD` y `JWT_SECRETO` (valores largos y aleatorios).
 3. Asignar el dominio al servicio `web` con el puerto: `https://diverley.valkiriacode.com:3000`.
 4. Desplegar. La API crea las tablas al arrancar.
-5. Para cobrar con Mercado Pago, agregar `URL_PUBLICA`, `MP_ACCESS_TOKEN`, `MP_SECRETO_WEBHOOK` y
-   los `COBRO_*` (ver [Pagos con Mercado Pago](#pagos-con-mercado-pago)) y volver a desplegar.
-
-#### Recurso de pruebas
-
-Producción y pruebas son dos recursos Docker Compose distintos, ambos con **"Connect to predefined
-Coolify network" apagado**:
-
-| | Producción | Pruebas |
-|---|---|---|
-| Rama | `main` | `develop` |
-| Dominio | https://diverley.valkiriacode.com (servicio `web`) | https://diverley-pruebas.valkiriacode.com (servicio `web-pruebas`) |
-| Docker compose location | `/docker-compose.yml` | `/docker-compose.pruebas.yml` |
-| Servicios | `db`, `api`, `web` (contenedores `<servicio>-joynemprxq4dtpjx8k2sq5rv`) | `api-pruebas`, `web-pruebas` (sin base) |
-| Base | la suya (`db`) | la de producción |
-| Mercado Pago | llaves de producción | llaves de prueba |
-
-`docker-compose.pruebas.yml` no tiene servicio `db`:
-
-- `api-pruebas` se une, además de a su red, a la red de Docker de producción
-  (`joynemprxq4dtpjx8k2sq5rv`, externa) para alcanzar el contenedor `db-joynemprxq4dtpjx8k2sq5rv`.
-- `web-pruebas` llama a la API por `http://api-pruebas:8080`, fijo en el compose, en el build y al
-  correr.
-- Los servicios se llaman distinto a los de producción para que nada choque en esa red.
-- Producción debe estar desplegada antes: si su red no existe, pruebas no arranca.
-
-Variables del recurso de pruebas en Coolify:
-
-| Variable | Valor |
-|---|---|
-| `DATABASE_URL` | `postgres://postgres:<POSTGRES_PASSWORD de producción>@db-joynemprxq4dtpjx8k2sq5rv:5432/diverley?sslmode=disable` (obligatoria) |
-| `JWT_SECRETO` | obligatoria; si es igual al de producción, la sesión sirve en los dos sitios |
-| `PLATAFORMA_CORREO`, `PLATAFORMA_CLAVE` | las del dueño |
-| `URL_PUBLICA` | `https://diverley-pruebas.valkiriacode.com` (es el valor por defecto) |
-| `MP_ACCESS_TOKEN`, `MP_SECRETO_WEBHOOK` | las de **prueba** de Mercado Pago |
-| `SITIO_PRUEBAS` | `true` (es el valor por defecto) |
-| `COBRO_*` | las mismas de producción |
-
-- Si la clave tiene caracteres como `@`, `/`, `:` o `#`, va escapada en la URL (`%40`, `%2F`, `%3A`,
-  `%23`).
-- Pruebas ya no usa `POSTGRES_PASSWORD` ni `API_URL`: se pueden borrar de ese recurso.
-- Producción no cambia: sigue con `docker-compose.yml` y sus variables de siempre.
 
 ## Pruebas
 
@@ -261,8 +203,7 @@ Todas las rutas empiezan por `/api`. Las respuestas son JSON y los errores llega
 `{"error": "mensaje"}`.
 
 - **Pública:**
-  - `GET salud`, `GET planes`, `POST registro` (con `pagarAhora` devuelve `pagoUrl`);
-  - `GET pagos/config` (pasarela activa) y `POST pagos/mercadopago` (webhook);
+  - `GET salud`, `GET planes`, `POST registro`;
   - `POST auth/ingresar` (correo y clave);
   - `POST auth/ingresar-codigo` (código de empresa, documento y clave);
   - `POST auth/salir`.
@@ -270,7 +211,6 @@ Todas las rutas empiezan por `/api`. Las respuestas son JSON y los errores llega
 - **Administrador (`admin/…`):**
   - `resumen`, `empresa`;
   - `suscripcion` (con `pagar` y `cancelar`);
-  - `pagos/{id}/verificar` y `pagos/{id}/cuenta-cobro` (PDF);
   - `colaboradores` (CRUD y `{id}/clave`);
   - `temas` (CRUD e `importar-ejemplo`);
   - `evaluaciones` (CRUD, `importar-ejemplo` y `{id}/resultados`).
@@ -287,9 +227,7 @@ Para conectar la app móvil basta con ingresar por `auth/ingresar-codigo`, guard
 
 ## Pendiente
 
-- **Cobro automático** de cada periodo con tarjeta guardada (suscripciones de Mercado Pago). Hoy se paga
-  cada periodo desde Suscripción.
-- **Factura electrónica** (Alegra, Siigo u otro) si quien cobra pasa a estar obligado a facturar.
+- **Pasarela de pagos real** (Wompi o Mercado Pago con checkout alojado). Hoy `pagos.Simulado` aprueba todo.
 - **Precios definitivos.** Los de los planes son de ejemplo.
 - **Correos:** bienvenida, clave temporal, vencimiento y recordatorios de evaluación.
 - **Conectar la app móvil a esta API.** Hoy usa contenido local.
@@ -322,62 +260,3 @@ La web se instala como app desde el navegador (PWA): queda con su ícono, abre a
 ## Contraseña provisional
 
 La contraseña que pone el administrador al crear un colaborador (o al restablecerla), y la que pone el dueño de la plataforma a cualquier usuario, es **provisional** (`usuarios.clave_provisional`, migración 005). Al ingresar, la persona ve "Crea tu propia contraseña" (`components/CrearClave.tsx`) y no puede seguir hasta crearla. En ese paso no se pide la contraseña actual y la nueva debe ser distinta. Después, cambiarla desde el perfil sí pide la actual.
-
-## Pagos con Mercado Pago
-
-- **Cómo se paga:** con Checkout Pro. El administrador elige el plan y va a la página de Mercado Pago
-  (tarjeta, PSE o efectivo). Los datos de la tarjeta nunca pasan por este servidor.
-- **Al registrarse con "Pagar ahora":** la empresa queda creada en prueba gratis y el plan se activa
-  cuando se aprueba el pago.
-- **Cómo se confirma:** Mercado Pago avisa a `POST /api/pagos/mercadopago` y, al volver, la web pide
-  `admin/pagos/{id}/verificar`. En los dos casos la API consulta el pago en Mercado Pago con el token;
-  nunca confía en lo que diga el navegador ni el aviso.
-- **Controles:**
-  - el valor y la moneda (COP) deben coincidir con el cobro;
-  - cada pago extiende la suscripción una sola vez, aunque el aviso llegue repetido;
-  - los avisos de pagos que no son de DiverLey se ignoran;
-  - un reembolso queda marcado, pero la suscripción la ajusta el dueño en el panel.
-- **Si un aviso no llegó:** al abrir Suscripción se revisan los pagos pendientes de los últimos 3 días.
-- **Renovación:** renovar el mismo plan vigente suma desde el final del periodo; cambiar de plan o pagar
-  después de la prueba empieza ese día.
-- **Cuenta de cobro:**
-  - cada pago aprobado recibe un número consecutivo (`numero_cobro`, migración 006);
-  - el PDF sale en Suscripción y en el panel de la plataforma (`internal/cobro`), con los datos de
-    `COBRO_*`;
-  - no es una factura electrónica.
-- **Configuración en Mercado Pago Developers:**
-  1. Crear una aplicación (Checkout Pro) en "Tus integraciones".
-  2. Copiar el Access Token de prueba o de producción a `MP_ACCESS_TOKEN`.
-  3. En Webhooks, poner la URL `https://diverley.valkiriacode.com/api/pagos/mercadopago`, marcar el
-     evento "Pagos" y copiar la clave secreta a `MP_SECRETO_WEBHOOK`.
-- **Ambientes:** dos servicios en Coolify, con el mismo código y distintas variables.
-  - **Pruebas** (rama `develop`, `https://diverley-pruebas.valkiriacode.com`): **comparte la base con
-    producción** (`DATABASE_URL` apunta a ella; ver [Recurso de pruebas](#recurso-de-pruebas)), llaves de **prueba**, webhook en modo prueba y
-    `SITIO_PRUEBAS=true`. Se paga con el comprador y las tarjetas de prueba de Mercado Pago.
-  - Los pagos del servicio de pruebas quedan con `prueba = true` (migración 007): se ven con la marca
-    "prueba", su cuenta de cobro dice "documento de prueba, sin validez" y no toma número del
-    consecutivo, no se suman a los ingresos, y cada servicio solo procesa sus propios pagos.
-  - Ojo: lo que se haga en pruebas cambia los datos reales (por ejemplo, un pago de prueba activa el plan
-    de esa empresa), y las migraciones de `develop` se aplican a la base real al desplegar pruebas.
-    Probar con empresas de prueba.
-  - **Producción** (rama `main`, `https://diverley.valkiriacode.com`): llaves de **producción** y
-    webhook en modo productivo. Pagos reales.
-  - Los cambios se prueban en `develop` y pasan a `main` cuando se aprueban.
-- **Pruebas locales:** sin `MP_ACCESS_TOKEN` la pasarela es **simulada**: aprueba el pago al instante y
-  se entra de una vez, sin pasar por Mercado Pago. `go test` prueba el flujo completo contra un Mercado
-  Pago falso (`internal/api/pagos_test.go`).
-- **Mercado Pago de prueba en local:** correr la API con las llaves de **prueba** y la dirección local:
-
-  ```bash
-  cd backend && DATABASE_URL=postgres://postgres@localhost:5432/diverley?sslmode=disable \
-    URL_PUBLICA=http://localhost:3000 SITIO_PRUEBAS=true MP_ACCESS_TOKEN=<llave de prueba> go run ./cmd/api
-  ```
-
-  Con Docker, lo mismo va en el `.env` (`URL_PUBLICA=http://localhost:3000`, `MP_ACCESS_TOKEN`,
-  `SITIO_PRUEBAS=true`). Mercado Pago no puede avisar a `localhost` ni volver solo a una dirección
-  http: después de pagar se toca "Volver al sitio" y la página de suscripción confirma el pago
-  consultando a Mercado Pago.
-- Con una llave `TEST-...` la API manda al **checkout de pruebas** (`sandbox_init_point`). Allí se paga
-  en una ventana de incógnito, con el **comprador de prueba**, nunca con la cuenta real: si no, Mercado
-  Pago dice "Una de las partes con la que intentas hacer el pago es de prueba". Con la llave de una
-  cuenta de prueba tipo vendedor (`APP_USR-...`) se usa el checkout normal.

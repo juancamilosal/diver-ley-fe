@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
-// El reenvío de /api a la API en Go está en src/proxy.ts: allí API_URL se
-// lee al correr y no queda fija en el build.
+// La API en Go. El navegador llama a /api en el mismo dominio y Next la
+// reenvía, así la cookie de sesión es del mismo sitio.
+const API_URL = process.env.API_URL ?? "http://localhost:8080";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -14,6 +15,9 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
   },
 };
 

@@ -6,9 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Planes } from "@/components/Planes";
 import { Aviso, Boton, BotonLink, Campo, CampoNIT, Logo, Mascota, Selector, Tarjeta } from "@/components/ui";
-import { api, type ConfigPagos, type Plan, type Usuario } from "@/lib/api";
+import { api, type Plan, type Usuario } from "@/lib/api";
 import { pesos } from "@/lib/formato";
-import { useDatos } from "@/lib/useDatos";
 import { useParametro } from "@/lib/useParametro";
 
 const sectores = [
@@ -50,8 +49,6 @@ export default function Registro() {
   const planInicial = useParametro("plan") ?? undefined;
   const [periodo, setPeriodo] = useState<"mensual" | "anual">("mensual");
   const [pagarAhora, setPagarAhora] = useState(false);
-  const config = useDatos<ConfigPagos>("/pagos/config").datos;
-  const pasarela = config?.pasarela;
 
   const siguiente = (e: FormEvent) => {
     e.preventDefault();
@@ -75,7 +72,7 @@ export default function Registro() {
     setError("");
     setEnviando(true);
     try {
-      const r = await api<{ usuario: Usuario; pagoUrl?: string; pagoError?: string }>("/registro", {
+      await api<{ usuario: Usuario }>("/registro", {
         cuerpo: {
           empresa,
           admin: { nombre: admin.nombre, cargo: admin.cargo, email: admin.email, clave: admin.clave },
@@ -84,12 +81,7 @@ export default function Registro() {
           pagarAhora,
         },
       });
-      if (r.pagoUrl) {
-        // La cuenta ya quedó creada en prueba; el plan se activa al aprobarse el pago.
-        window.location.assign(r.pagoUrl);
-        return;
-      }
-      router.push(r.pagoError ? "/admin/suscripcion?pago=error" : "/admin?bienvenida=1");
+      router.push("/admin?bienvenida=1");
     } catch (e) {
       setError((e as Error).message);
       setEnviando(false);
@@ -221,10 +213,8 @@ export default function Registro() {
             {pagarAhora && (
               <div className="mt-4">
                 <Aviso tipo="info">
-                  {pasarela === "mercadopago"
-                    ? "Creamos tu cuenta y te llevamos a Mercado Pago para pagar con tarjeta, PSE o efectivo. Mientras se aprueba el pago, tu cuenta queda en prueba gratis."
-                    : "Pasarela de pago en modo de prueba: el cobro se aprueba sin pedir tarjeta."}
-                  {config?.sitioPruebas && pasarela === "mercadopago" && " Sitio de pruebas: paga con el comprador y las tarjetas de prueba de Mercado Pago. No se cobra nada."}
+                  Pasarela de pago en modo de prueba: el cobro se aprueba sin pedir tarjeta. Para cobrar de verdad se conecta
+                  una pasarela (Wompi o Mercado Pago) con su página de pago.
                 </Aviso>
               </div>
             )}
