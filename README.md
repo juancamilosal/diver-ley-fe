@@ -300,5 +300,9 @@ La contraseña que pone el administrador al crear un colaborador (o al restablec
   2. Copiar el Access Token de prueba o de producción a `MP_ACCESS_TOKEN`.
   3. En Webhooks, poner la URL `https://diverley.valkiriacode.com/api/pagos/mercadopago`, marcar el
      evento "Pagos" y copiar la clave secreta a `MP_SECRETO_WEBHOOK`.
+- **Despliegues:** mientras dura el desarrollo, los pagos se prueban en un recurso aparte de Coolify,
+  rama `develop`, en `https://diverley-pruebas.valkiriacode.com`, con su propia base y las llaves de
+  **prueba** (webhook en modo prueba). El de `main` (`https://diverley.valkiriacode.com`) recibe las
+  llaves de producción solo cuando termine el desarrollo.
 - **Pruebas locales:** sin `MP_ACCESS_TOKEN` todo funciona con la pasarela simulada. `go test` prueba el
   flujo completo contra un Mercado Pago falso (`internal/api/pagos_test.go`).
