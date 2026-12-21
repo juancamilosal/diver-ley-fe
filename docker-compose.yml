@@ -1,6 +1,9 @@
 # Diver_Ley web: PostgreSQL + API en Go + web en Next.js.
 # Solo la web (puerto 3000) recibe tráfico; la API se alcanza a través de /api.
 # En Coolify el dominio se asigna al servicio "web" (puerto 3000) y Coolify pone el HTTPS.
+# En Coolify, con la red compartida, los nombres cortos ("db", "api") pueden ser
+# los de otro recurso: allí se definen DATABASE_URL y API_URL con los nombres
+# fijos de los contenedores (ver README). En local no hace falta definirlas.
 services:
   db:
     image: postgres:17-alpine
@@ -17,9 +20,10 @@ services:
   api:
     build: ./backend
     environment:
-      # Por defecto, la base de este mismo compose. El servicio de pruebas la
-      # cambia por la de producción (comparten la base).
-      DATABASE_URL: ${DATABASE_URL:-postgres://postgres:${POSTGRES_PASSWORD}@db:5432/diverley?sslmode=disable}
+      # Vacía: la API usa la base "db" de este compose con POSTGRES_PASSWORD.
+      # En Coolify: postgres://postgres:<clave>@db-<id>:5432/diverley?sslmode=disable
+      DATABASE_URL: ${DATABASE_URL:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRETO: ${JWT_SECRETO:?Define JWT_SECRETO en .env}
       # Administrador de la plataforma (ve y administra todas las empresas).
       PLATAFORMA_CORREO: ${PLATAFORMA_CORREO:-}
@@ -49,9 +53,10 @@ services:
     build:
       context: ./frontend
       args:
-        API_URL: http://api:8080
+        API_URL: ${API_URL:-http://api:8080}
     environment:
-      API_URL: http://api:8080
+      # Se lee al correr (src/proxy.ts). En Coolify: http://api-<id>:8080
+      API_URL: ${API_URL:-http://api:8080}
     expose:
       - "3000"
     depends_on:

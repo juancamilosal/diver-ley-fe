@@ -36,7 +36,9 @@ frontend/  web en Next.js 16 (App Router, Tailwind 4; fuentes Plus Jakarta Sans 
   src/lib/            cliente de la API, formatos y la sesión de lección
 ```
 
-El navegador llama a `/api/*` en el mismo dominio y Next lo reenvía a la API (`API_URL`).
+El navegador llama a `/api/*` en el mismo dominio y Next lo reenvía a la API (`API_URL`). El reenvío
+está en `src/proxy.ts` y lee `API_URL` al correr, no al compilar: la misma imagen sirve para cualquier
+API.
 La sesión va en la cookie `diverley_sesion` (httpOnly). La app móvil puede usar el mismo
 token con `Authorization: Bearer`.
 
@@ -82,7 +84,7 @@ La web queda en http://localhost:3000 y la API en http://localhost:8080.
 
 | Variable | Uso |
 |---|---|
-| `DATABASE_URL` | Conexión a PostgreSQL (obligatoria). En Docker, por defecto la base del mismo compose; el servicio de pruebas pone la de producción. |
+| `DATABASE_URL` | Conexión a PostgreSQL. Si falta, la API usa la base `db` del mismo compose con `POSTGRES_PASSWORD` (así funciona en local sin definirla). En Coolify se define siempre (ver abajo). |
 | `JWT_SECRETO` | Secreto de las sesiones. Obligatorio con `ENTORNO=produccion`. |
 | `PUERTO` | Puerto (8080 por defecto). |
 | `COOKIE_SEGURA` | `true` en producción (solo HTTPS). |
@@ -139,6 +141,26 @@ servirla con HTTPS.
 4. Desplegar. La API crea las tablas al arrancar.
 5. Para cobrar con Mercado Pago, agregar `URL_PUBLICA`, `MP_ACCESS_TOKEN`, `MP_SECRETO_WEBHOOK` y
    los `COBRO_*` (ver [Pagos con Mercado Pago](#pagos-con-mercado-pago)) y volver a desplegar.
+
+#### Dos recursos: producción y pruebas
+
+Los dos recursos usan este mismo `docker-compose.yml` y tienen activado "Connect to the predefined
+Coolify network", así que sus contenedores quedan en la misma red `coolify`. En esa red los nombres
+cortos (`db`, `api`, `web`) existen para los dos stacks a la vez: la web podría llamar a la API del
+otro ambiente y la API a la base del otro. Por eso en Coolify se usan los nombres fijos de los
+contenedores (`<servicio>-<id del recurso>`) con estas dos variables:
+
+| Recurso | `DATABASE_URL` | `API_URL` |
+|---|---|---|
+| **Producción** (rama `main`, `https://diverley.valkiriacode.com`) | `postgres://postgres:<POSTGRES_PASSWORD de producción>@db-joynemprxq4dtpjx8k2sq5rv:5432/diverley?sslmode=disable` | `http://api-joynemprxq4dtpjx8k2sq5rv:8080` |
+| **Pruebas** (rama `develop`, `https://diverley-pruebas.valkiriacode.com`) | la misma de producción: `postgres://postgres:<POSTGRES_PASSWORD de producción>@db-joynemprxq4dtpjx8k2sq5rv:5432/diverley?sslmode=disable` | `http://api-ixrjt9a4ndqyoqnlbvm5tcsh:8080` |
+
+- Si la clave tiene caracteres como `@`, `/`, `:` o `#`, va escapada en la URL (`%40`, `%2F`, `%3A`,
+  `%23`).
+- `POSTGRES_PASSWORD` sigue haciendo falta en los dos (el compose la pide para su servicio `db`). En
+  producción es la clave de la base real; en pruebas, su `db` propia no se usa.
+- En local no se define ninguna de las dos: la web usa `http://api:8080` y la API arma la conexión a
+  `db` con `POSTGRES_PASSWORD`.
 
 ## Pruebas
 
@@ -303,7 +325,7 @@ La contraseña que pone el administrador al crear un colaborador (o al restablec
      evento "Pagos" y copiar la clave secreta a `MP_SECRETO_WEBHOOK`.
 - **Ambientes:** dos servicios en Coolify, con el mismo código y distintas variables.
   - **Pruebas** (rama `develop`, `https://diverley-pruebas.valkiriacode.com`): **comparte la base con
-    producción** (`DATABASE_URL` apunta a ella), llaves de **prueba**, webhook en modo prueba y
+    producción** (`DATABASE_URL` apunta a ella; ver [Dos recursos](#dos-recursos-producción-y-pruebas)), llaves de **prueba**, webhook en modo prueba y
     `SITIO_PRUEBAS=true`. Se paga con el comprador y las tarjetas de prueba de Mercado Pago.
   - Los pagos del servicio de pruebas quedan con `prueba = true` (migración 007): se ven con la marca
     "prueba", su cuenta de cobro dice "documento de prueba, sin validez" y no toma número del

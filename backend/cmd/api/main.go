@@ -2,7 +2,8 @@
 //
 // Variables de entorno:
 //
-//	DATABASE_URL   conexión a PostgreSQL (obligatoria)
+//	DATABASE_URL   conexión a PostgreSQL. Si falta, se usa la base "db" del mismo
+//	               docker compose con POSTGRES_PASSWORD
 //	JWT_SECRETO    llave para firmar las sesiones (obligatoria en producción)
 //	PUERTO         puerto HTTP (por defecto 8080)
 //	COOKIE_SEGURA  "true" para marcar la cookie como Secure (con HTTPS)
@@ -53,9 +54,9 @@ func correr() error {
 	ctx, cancelar := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancelar()
 
-	url := os.Getenv("DATABASE_URL")
-	if url == "" {
-		return errors.New("falta DATABASE_URL")
+	url, err := db.URLDesdeEntorno()
+	if err != nil {
+		return err
 	}
 	secreto := os.Getenv("JWT_SECRETO")
 	if secreto == "" {
