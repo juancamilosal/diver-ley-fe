@@ -90,7 +90,7 @@ La web queda en http://localhost:3000 y la API en http://localhost:8080.
 | `CONFIAR_PROXY` | `true` si la API está detrás de la web o de un proxy (usa `X-Forwarded-For` para el límite de intentos de ingreso). |
 | `URL_PUBLICA` | Dirección de la web, por ejemplo `https://diverley.valkiriacode.com`. Obligatoria con Mercado Pago. |
 | `MP_ACCESS_TOKEN` | Access Token de Mercado Pago (de prueba o de producción). Sin él los pagos son simulados y se aprueban solos. |
-| `SITIO_PRUEBAS` | `true` solo en el despliegue de desarrollo: la web muestra la franja "Sitio de pruebas · los pagos no son reales". |
+| `SITIO_PRUEBAS` | `true` solo en local o en un despliegue de pruebas: la web muestra la franja "Sitio de pruebas · los pagos no son reales". |
 | `MP_SECRETO_WEBHOOK` | Clave secreta de los webhooks de Mercado Pago, para revisar la firma de cada aviso. |
 | `COBRO_NOMBRE`, `COBRO_DOCUMENTO` | Quien cobra, para la cuenta de cobro en PDF. Sin los dos no se emiten. |
 | `COBRO_CIUDAD`, `COBRO_DIRECCION`, `COBRO_TELEFONO`, `COBRO_CORREO`, `COBRO_NOTA` | Opcionales, para la cuenta de cobro. |
@@ -301,9 +301,12 @@ La contraseña que pone el administrador al crear un colaborador (o al restablec
   2. Copiar el Access Token de prueba o de producción a `MP_ACCESS_TOKEN`.
   3. En Webhooks, poner la URL `https://diverley.valkiriacode.com/api/pagos/mercadopago`, marcar el
      evento "Pagos" y copiar la clave secreta a `MP_SECRETO_WEBHOOK`.
-- **Despliegues:** mientras dura el desarrollo, los pagos se prueban en un recurso aparte de Coolify,
-  rama `develop`, en `https://diverley-pruebas.valkiriacode.com`, con su propia base y las llaves de
-  **prueba** (webhook en modo prueba) y `SITIO_PRUEBAS=true`. El de `main` (`https://diverley.valkiriacode.com`) recibe las
-  llaves de producción solo cuando termine el desarrollo.
+- **Ambientes:**
+  - **Producción** (Coolify, rama `main`, `https://diverley.valkiriacode.com`): llaves de **producción**
+    y webhook en modo productivo. Pagos reales.
+  - **Local** (el computador propio, con Docker): llaves de **prueba**, `SITIO_PRUEBAS=true` y
+    `URL_PUBLICA=http://localhost:3000` en el `.env`. Se paga con el comprador y las tarjetas de prueba
+    de Mercado Pago. Los avisos (webhooks) no llegan a `localhost`: el pago se confirma al volver de
+    Mercado Pago con "Volver al sitio" y al abrir Suscripción.
 - **Pruebas locales:** sin `MP_ACCESS_TOKEN` todo funciona con la pasarela simulada. `go test` prueba el
   flujo completo contra un Mercado Pago falso (`internal/api/pagos_test.go`).
