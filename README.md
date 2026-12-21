@@ -82,7 +82,7 @@ La web queda en http://localhost:3000 y la API en http://localhost:8080.
 
 | Variable | Uso |
 |---|---|
-| `DATABASE_URL` | Conexión a PostgreSQL (obligatoria). |
+| `DATABASE_URL` | Conexión a PostgreSQL (obligatoria). En Docker, por defecto la base del mismo compose; el servicio de pruebas pone la de producción. |
 | `JWT_SECRETO` | Secreto de las sesiones. Obligatorio con `ENTORNO=produccion`. |
 | `PUERTO` | Puerto (8080 por defecto). |
 | `COOKIE_SEGURA` | `true` en producción (solo HTTPS). |
@@ -302,9 +302,15 @@ La contraseña que pone el administrador al crear un colaborador (o al restablec
   3. En Webhooks, poner la URL `https://diverley.valkiriacode.com/api/pagos/mercadopago`, marcar el
      evento "Pagos" y copiar la clave secreta a `MP_SECRETO_WEBHOOK`.
 - **Ambientes:** dos servicios en Coolify, con el mismo código y distintas variables.
-  - **Pruebas** (rama `develop`, `https://diverley-pruebas.valkiriacode.com`): base propia, llaves de
-    **prueba**, webhook en modo prueba y `SITIO_PRUEBAS=true`. Se paga con el comprador y las tarjetas
-    de prueba de Mercado Pago.
+  - **Pruebas** (rama `develop`, `https://diverley-pruebas.valkiriacode.com`): **comparte la base con
+    producción** (`DATABASE_URL` apunta a ella), llaves de **prueba**, webhook en modo prueba y
+    `SITIO_PRUEBAS=true`. Se paga con el comprador y las tarjetas de prueba de Mercado Pago.
+  - Los pagos del servicio de pruebas quedan con `prueba = true` (migración 007): se ven con la marca
+    "prueba", su cuenta de cobro dice "documento de prueba, sin validez" y no toma número del
+    consecutivo, no se suman a los ingresos, y cada servicio solo procesa sus propios pagos.
+  - Ojo: lo que se haga en pruebas cambia los datos reales (por ejemplo, un pago de prueba activa el plan
+    de esa empresa), y las migraciones de `develop` se aplican a la base real al desplegar pruebas.
+    Probar con empresas de prueba.
   - **Producción** (rama `main`, `https://diverley.valkiriacode.com`): llaves de **producción** y
     webhook en modo productivo. Pagos reales.
   - Los cambios se prueban en `develop` y pasan a `main` cuando se aprueban.

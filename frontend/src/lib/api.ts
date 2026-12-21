@@ -77,6 +77,8 @@ export interface Pago {
   idProveedor: string;
   /** Número de la cuenta de cobro; solo en pagos aprobados. */
   numeroCobro: number | null;
+  /** Pago hecho en el servicio de pruebas: no es real. */
+  prueba: boolean;
 }
 
 export type Pasarela = "simulado" | "mercadopago";

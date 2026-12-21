@@ -178,21 +178,22 @@ export default function SuscripcionPagina() {
                     </td>
                     <td className="py-2.5 font-bold">{pesos(p.valor)}</td>
                     <td className="py-2.5">
-                      <span title={p.detalle || undefined}>
+                      <span title={p.detalle || undefined} className="inline-flex gap-1">
                         <Insignia color={coloresPago[p.estado] ?? coloresPago.rechazado}>{p.estado}</Insignia>
+                        {p.prueba && <Insignia color="bg-casco text-navy">prueba</Insignia>}
                       </span>
                     </td>
                     <td className="py-2.5 font-mono text-xs text-texto-suave">{p.idProveedor || p.referencia}</td>
                     {su.cuentaCobro && (
                       <td className="py-2.5">
-                        {p.numeroCobro != null && (
+                        {(p.numeroCobro != null || (p.prueba && p.estado === "aprobado")) && (
                           <a
                             href={`/api/admin/pagos/${p.id}/cuenta-cobro`}
                             target="_blank"
                             rel="noopener"
                             className="inline-flex items-center gap-1.5 font-bold text-verde hover:text-verde-oscuro"
                           >
-                            <FileText size={16} /> N.º {String(p.numeroCobro).padStart(4, "0")}
+                            <FileText size={16} /> {p.numeroCobro != null ? `N.º ${String(p.numeroCobro).padStart(4, "0")}` : "Prueba"}
                           </a>
                         )}
                       </td>

@@ -43,6 +43,8 @@ func (e Emisor) Completo() bool {
 // Cuenta es una cuenta de cobro.
 type Cuenta struct {
 	Numero int
+	// Prueba: pago hecho en el servicio de pruebas. El PDF dice que no tiene validez.
+	Prueba bool
 	Fecha  time.Time
 	Emisor Emisor
 
@@ -92,8 +94,18 @@ func Pesos(n int) string {
 // Numero: "0007".
 func Numero(n int) string { return fmt.Sprintf("%04d", n) }
 
-// NombreArchivo: "cuenta-de-cobro-0007.pdf".
-func (c Cuenta) NombreArchivo() string { return "cuenta-de-cobro-" + Numero(c.Numero) + ".pdf" }
+// numero de la cuenta: "0007" o "PRUEBA".
+func (c Cuenta) numero() string {
+	if c.Prueba {
+		return "PRUEBA"
+	}
+	return Numero(c.Numero)
+}
+
+// NombreArchivo: "cuenta-de-cobro-0007.pdf" o "cuenta-de-cobro-prueba.pdf".
+func (c Cuenta) NombreArchivo() string {
+	return "cuenta-de-cobro-" + strings.ToLower(c.numero()) + ".pdf"
+}
 
 // Colores de la marca.
 var (
@@ -109,7 +121,7 @@ func PDF(w io.Writer, c Cuenta) error {
 	pdf := fpdf.New("P", "mm", "Letter", "")
 	pdf.SetMargins(22, 20, 22)
 	pdf.SetAutoPageBreak(true, 20)
-	pdf.SetTitle("Cuenta de cobro "+Numero(c.Numero), true)
+	pdf.SetTitle("Cuenta de cobro "+c.numero(), true)
 	pdf.SetAuthor(c.Emisor.Nombre, true)
 	pdf.SetCreator("DiverLey", true)
 	pdf.AddPage()
@@ -137,7 +149,7 @@ func PDF(w io.Writer, c Cuenta) error {
 	texto("B", 15, navy)
 	pdf.CellFormat(util, 7, tr("CUENTA DE COBRO"), "", 2, "R", false, 0, "")
 	texto("", 11, textoSuav)
-	pdf.CellFormat(util, 6, tr("N.º "+Numero(c.Numero)), "", 2, "R", false, 0, "")
+	pdf.CellFormat(util, 6, tr("N.º "+c.numero()), "", 2, "R", false, 0, "")
 
 	pdf.SetY(40)
 	pdf.SetDrawColor(verde[0], verde[1], verde[2])
@@ -147,6 +159,15 @@ func PDF(w io.Writer, c Cuenta) error {
 	pdf.SetDrawColor(borde[0], borde[1], borde[2])
 
 	pdf.SetY(46)
+	if c.Prueba {
+		// Franja visible: un pago de prueba no es un cobro real.
+		pdf.SetFillColor(0xfb, 0xbc, 0x05)
+		pdf.Rect(izq, 44, util, 9, "F")
+		pdf.SetXY(izq, 44)
+		texto("B", 10.5, navy)
+		pdf.CellFormat(util, 9, tr("DOCUMENTO DE PRUEBA · SIN VALIDEZ · NO SE COBRÓ NADA"), "", 1, "C", false, 0, "")
+		pdf.SetY(57)
+	}
 	lugar := FechaLarga(c.Fecha)
 	if c.Emisor.Ciudad != "" {
 		lugar = c.Emisor.Ciudad + ", " + lugar

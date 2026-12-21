@@ -124,8 +124,9 @@ const coloresPago: Record<string, string> = {
 /** Estado del pago, con el detalle de la pasarela al pasar el mouse. */
 export function EstadoPago({ pago }: { pago: Pago }) {
   return (
-    <span title={pago.detalle || undefined}>
+    <span title={pago.detalle || undefined} className="inline-flex gap-1">
       <Insignia color={coloresPago[pago.estado] ?? coloresPago.rechazado}>{pago.estado}</Insignia>
+      {pago.prueba && <Insignia color="bg-casco text-navy">prueba</Insignia>}
     </span>
   );
 }
@@ -137,14 +138,14 @@ export function MedioPago({ pago }: { pago: Pago }) {
       <span>
         {pago.proveedor === "mercadopago" ? "Mercado Pago" : pago.proveedor} · {pago.idProveedor || pago.referencia}
       </span>
-      {pago.numeroCobro != null && (
+      {(pago.numeroCobro != null || (pago.prueba && pago.estado === "aprobado")) && (
         <a
           href={`/api/plataforma/pagos/${pago.id}/cuenta-cobro`}
           target="_blank"
           rel="noopener"
           className="inline-flex items-center gap-1 font-semibold text-verde hover:text-verde-oscuro"
         >
-          <FileText size={14} /> Cuenta de cobro N.º {String(pago.numeroCobro).padStart(4, "0")}
+          <FileText size={14} /> Cuenta de cobro {pago.numeroCobro != null ? `N.º ${String(pago.numeroCobro).padStart(4, "0")}` : "de prueba"}
         </a>
       )}
     </div>

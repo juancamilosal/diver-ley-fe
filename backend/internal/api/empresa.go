@@ -88,15 +88,17 @@ type Pago struct {
 	Detalle     string `json:"detalle"`
 	IDProveedor string `json:"idProveedor"`
 	NumeroCobro *int   `json:"numeroCobro"`
+	// Prueba: lo hizo el servicio de pruebas; no es un pago real.
+	Prueba bool `json:"prueba"`
 }
 
 // columnasPago y escanearPago leen un pago igual en todas las consultas.
 const columnasPago = `g.id, g.plan_id, g.periodo, g.valor, g.estado, g.proveedor, g.referencia, g.creado,
-	g.detalle, coalesce(g.id_proveedor, ''), g.numero_cobro`
+	g.detalle, coalesce(g.id_proveedor, ''), g.numero_cobro, g.prueba`
 
 func (p *Pago) destinos() []any {
 	return []any{&p.ID, &p.PlanID, &p.Periodo, &p.Valor, &p.Estado, &p.Proveedor, &p.Referencia, &p.Creado,
-		&p.Detalle, &p.IDProveedor, &p.NumeroCobro}
+		&p.Detalle, &p.IDProveedor, &p.NumeroCobro, &p.Prueba}
 }
 
 func (s *Servidor) colaboradoresActivos(ctx context.Context, q interface {

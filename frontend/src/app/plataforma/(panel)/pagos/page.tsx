@@ -11,7 +11,7 @@ export default function PagosPlataforma() {
   const { datos, error } = useDatos<PagoPlataforma[]>("/plataforma/pagos");
   if (error) return <Aviso>{error.message}</Aviso>;
   if (!datos) return <Cargando />;
-  const aprobado = datos.filter((p) => p.estado === "aprobado").reduce((t, p) => t + p.valor, 0);
+  const aprobado = datos.filter((p) => p.estado === "aprobado" && !p.prueba).reduce((t, p) => t + p.valor, 0);
 
   return (
     <div className="space-y-6">

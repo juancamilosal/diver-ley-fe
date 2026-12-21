@@ -17,7 +17,9 @@ services:
   api:
     build: ./backend
     environment:
-      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/diverley?sslmode=disable
+      # Por defecto, la base de este mismo compose. El servicio de pruebas la
+      # cambia por la de producción (comparten la base).
+      DATABASE_URL: ${DATABASE_URL:-postgres://postgres:${POSTGRES_PASSWORD}@db:5432/diverley?sslmode=disable}
       JWT_SECRETO: ${JWT_SECRETO:?Define JWT_SECRETO en .env}
       # Administrador de la plataforma (ve y administra todas las empresas).
       PLATAFORMA_CORREO: ${PLATAFORMA_CORREO:-}

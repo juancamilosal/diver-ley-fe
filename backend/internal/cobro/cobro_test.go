@@ -60,6 +60,12 @@ func TestPDF(t *testing.T) {
 	if !bytes.HasPrefix(b.Bytes(), []byte("%PDF-")) || b.Len() < 2000 {
 		t.Fatalf("PDF inválido (%d bytes)", b.Len())
 	}
+	if got := (Cuenta{Prueba: true}).NombreArchivo(); got != "cuenta-de-cobro-prueba.pdf" {
+		t.Errorf("NombreArchivo de prueba: %s", got)
+	}
+	if err := PDF(&bytes.Buffer{}, Cuenta{Prueba: true, Emisor: Emisor{Nombre: "X", Documento: "1"}, Valor: 1000}); err != nil {
+		t.Fatal(err)
+	}
 	if (Emisor{Nombre: "X"}).Completo() || !(Emisor{Nombre: "X", Documento: "1"}).Completo() {
 		t.Fatal("Completo")
 	}

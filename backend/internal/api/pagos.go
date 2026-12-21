@@ -42,9 +42,9 @@ type inicioPago struct {
 func (s *Servidor) iniciarPago(ctx context.Context, empresaID string, plan Plan, periodo string) (inicioPago, error) {
 	valor := valorPeriodo(plan, periodo)
 	var id string
-	if err := s.db.QueryRow(ctx, `insert into pagos (empresa_id, plan_id, periodo, valor, estado, proveedor, referencia)
-		values ($1, $2, $3, $4, 'pendiente', $5, '') returning id`,
-		empresaID, plan.ID, periodo, valor, s.pagos.Nombre()).Scan(&id); err != nil {
+	if err := s.db.QueryRow(ctx, `insert into pagos (empresa_id, plan_id, periodo, valor, estado, proveedor, referencia, prueba)
+		values ($1, $2, $3, $4, 'pendiente', $5, '', $6) returning id`,
+		empresaID, plan.ID, periodo, valor, s.pagos.Nombre(), s.sitioPruebas).Scan(&id); err != nil {
 		return inicioPago{}, err
 	}
 	volver := ""
@@ -94,9 +94,12 @@ func (s *Servidor) aplicarPago(ctx context.Context, c pagos.Consulta) error {
 
 	var empresaID, planID, periodo, estado, proveedor string
 	var valor int
-	err = tx.QueryRow(ctx, `select empresa_id, plan_id, periodo, valor, estado, proveedor
-		from pagos where id = $1 for update`, c.Referencia).Scan(&empresaID, &planID, &periodo, &valor, &estado, &proveedor)
-	if errors.Is(err, pgx.ErrNoRows) || (err == nil && proveedor != s.pagos.Nombre()) {
+	var prueba bool
+	err = tx.QueryRow(ctx, `select empresa_id, plan_id, periodo, valor, estado, proveedor, prueba
+		from pagos where id = $1 for update`, c.Referencia).Scan(&empresaID, &planID, &periodo, &valor, &estado, &proveedor, &prueba)
+	// Cada servicio procesa solo sus pagos: el de pruebas los de prueba y
+	// producción los reales (comparten la base).
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && (proveedor != s.pagos.Nombre() || prueba != s.sitioPruebas)) {
 		return errPagoAjeno
 	}
 	if err != nil {
@@ -185,7 +188,8 @@ func (s *Servidor) sincronizarPendientes(ctx context.Context, empresaID string) 
 		return
 	}
 	filas, err := s.db.Query(ctx, `select id from pagos where empresa_id = $1 and estado = 'pendiente'
-		and proveedor = $2 and creado > now() - interval '3 days' order by creado desc limit 3`, empresaID, s.pagos.Nombre())
+		and proveedor = $2 and prueba = $3 and creado > now() - interval '3 days' order by creado desc limit 3`,
+		empresaID, s.pagos.Nombre(), s.sitioPruebas)
 	if err != nil {
 		slog.Error("pagos pendientes", "error", err)
 		return
@@ -212,15 +216,16 @@ func (s *Servidor) verificarPago(w http.ResponseWriter, r *http.Request, ses *au
 		return noEncontrado("El pago")
 	}
 	var estado, proveedor string
-	err := s.db.QueryRow(ctx, `select estado, proveedor from pagos where id = $1 and empresa_id = $2`,
-		id, ses.EmpresaID).Scan(&estado, &proveedor)
+	var prueba bool
+	err := s.db.QueryRow(ctx, `select estado, proveedor, prueba from pagos where id = $1 and empresa_id = $2`,
+		id, ses.EmpresaID).Scan(&estado, &proveedor, &prueba)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return noEncontrado("El pago")
 	}
 	if err != nil {
 		return err
 	}
-	if estado == pagos.Pendiente && proveedor == s.pagos.Nombre() {
+	if estado == pagos.Pendiente && proveedor == s.pagos.Nombre() && prueba == s.sitioPruebas {
 		if err := s.sincronizarPago(ctx, id); err != nil {
 			slog.Error("no se pudo verificar el pago", "pago", id, "error", err)
 		}
@@ -311,9 +316,10 @@ func (s *Servidor) cuentaDeCobro(ctx context.Context, pagoID, empresaID string) 
 		return c, noEncontrado("El pago")
 	}
 	var numero *int
+	var prueba bool
 	var planNombre, periodo, proveedor, referencia, idProveedor string
 	var inicio, fin *time.Time
-	q := `select g.numero_cobro, g.valor, g.actualizado, g.periodo, g.proveedor, g.referencia,
+	q := `select g.numero_cobro, g.prueba, g.valor, g.actualizado, g.periodo, g.proveedor, g.referencia,
 			coalesce(g.id_proveedor, ''), g.periodo_inicio, g.periodo_fin, p.nombre,
 			e.razon_social, e.nit, e.ciudad, e.direccion
 		from pagos g join empresas e on e.id = g.empresa_id join planes p on p.id = g.plan_id
@@ -323,15 +329,19 @@ func (s *Servidor) cuentaDeCobro(ctx context.Context, pagoID, empresaID string) 
 		q += ` and g.empresa_id = $2`
 		args = append(args, empresaID)
 	}
-	err := s.db.QueryRow(ctx, q, args...).Scan(&numero, &c.Valor, &c.Fecha, &periodo, &proveedor, &referencia,
+	err := s.db.QueryRow(ctx, q, args...).Scan(&numero, &prueba, &c.Valor, &c.Fecha, &periodo, &proveedor, &referencia,
 		&idProveedor, &inicio, &fin, &planNombre, &c.ClienteNombre, &c.ClienteNIT, &c.ClienteCiudad, &c.ClienteDireccion)
-	if errors.Is(err, pgx.ErrNoRows) || (err == nil && numero == nil) {
+	if errors.Is(err, pgx.ErrNoRows) || (err == nil && numero == nil && !prueba) {
 		return c, noEncontrado("La cuenta de cobro")
 	}
 	if err != nil {
 		return c, err
 	}
-	c.Numero = *numero
+	// Un pago de prueba tiene una cuenta de cobro marcada como de prueba, sin número.
+	c.Prueba = prueba
+	if numero != nil {
+		c.Numero = *numero
+	}
 	c.Emisor = s.emisor
 	c.Concepto = fmt.Sprintf("Suscripción a DiverLey, plan %s (%s)", planNombre, periodo)
 	if inicio != nil && fin != nil {

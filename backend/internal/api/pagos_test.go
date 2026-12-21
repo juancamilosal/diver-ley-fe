@@ -91,14 +91,13 @@ func TestPagosMercadoPago(t *testing.T) {
 		DB: pool, Secreto: "prueba", URLPublica: "https://diverley.test/",
 		Pagos: pagos.MercadoPago{Token: "TEST-x", Base: apiMP.URL, SecretoAvisos: "secreto",
 			URLAvisos: "https://diverley.test/api/pagos/mercadopago"},
-		Emisor:       cobro.Emisor{Nombre: "Persona de Prueba", Documento: "C.C. 1.000.000"},
-		SitioPruebas: true,
+		Emisor: cobro.Emisor{Nombre: "Persona de Prueba", Documento: "C.C. 1.000.000"},
 	}).Rutas())
 	defer srv.Close()
 	base := srv.URL + "/api"
 	anonimo := &cliente{t: t, base: base}
 
-	if cfg := anonimo.debe(200, "GET", "/pagos/config", nil); cfg["pasarela"] != "mercadopago" || cfg["sitioPruebas"] != true {
+	if cfg := anonimo.debe(200, "GET", "/pagos/config", nil); cfg["pasarela"] != "mercadopago" || cfg["sitioPruebas"] != false {
 		t.Fatalf("config: %v", cfg)
 	}
 	precios := map[string]float64{}
@@ -242,5 +241,87 @@ func TestRegistroPagandoSimulado(t *testing.T) {
 	su := admin.debe(200, "GET", "/admin/suscripcion", nil)
 	if su["estado"] != "activa" || su["pasarela"] != "simulado" || su["cuentaCobro"] != false {
 		t.Fatalf("suscripción: %v", su)
+	}
+}
+
+// El servicio de pruebas comparte la base con producción: sus pagos quedan
+// marcados, no toman número de cuenta de cobro y producción no los procesa.
+func TestPagosDePruebaCompartenBase(t *testing.T) {
+	pool := prepararBase(t)
+	mpPrueba := &mpFalso{pagos: map[string]map[string]any{}}
+	mpReal := &mpFalso{pagos: map[string]map[string]any{}}
+	apiPrueba, apiReal := httptest.NewServer(mpPrueba), httptest.NewServer(mpReal)
+	defer apiPrueba.Close()
+	defer apiReal.Close()
+	emisor := cobro.Emisor{Nombre: "Persona de Prueba", Documento: "C.C. 1.000.000"}
+	servicio := func(base string, prueba bool) string {
+		srv := httptest.NewServer(api.Nuevo(api.Opciones{
+			DB: pool, Secreto: "prueba", URLPublica: "https://diverley.test", Emisor: emisor, SitioPruebas: prueba,
+			Pagos: pagos.MercadoPago{Token: "TEST-x", Base: base},
+		}).Rutas())
+		t.Cleanup(srv.Close)
+		return srv.URL + "/api"
+	}
+	basePrueba, baseReal := servicio(apiPrueba.URL, true), servicio(apiReal.URL, false)
+
+	// La misma empresa entra por los dos servicios (misma base, mismo secreto).
+	res := (&cliente{t: t, base: basePrueba}).debe(201, "POST", "/registro", registro("900121212", "admin@comparte.co"))
+	enPrueba := &cliente{t: t, base: basePrueba, token: res["token"].(string)}
+	enReal := &cliente{t: t, base: baseReal, token: res["token"].(string)}
+	var precio float64
+	for _, p := range enPrueba.debe(200, "GET", "/planes", nil)["planes"].([]any) {
+		if p.(map[string]any)["id"] == "basico" {
+			precio = p.(map[string]any)["precioMensual"].(float64)
+		}
+	}
+
+	// Pago de prueba aprobado en el servicio de pruebas.
+	pagoPrueba := enPrueba.debe(200, "POST", "/admin/suscripcion/pagar", map[string]any{"planId": "basico", "periodo": "mensual"})["pagoId"].(string)
+	mpPrueba.pagar("7001", pagoPrueba, "approved", precio)
+	if aviso(t, basePrueba, "7001", "") != 200 {
+		t.Fatal("aviso de prueba")
+	}
+
+	// Un pago real pendiente en producción.
+	pagoReal := enReal.debe(200, "POST", "/admin/suscripcion/pagar", map[string]any{"planId": "basico", "periodo": "mensual"})["pagoId"].(string)
+
+	// Producción no toca el pago de prueba aunque su Mercado Pago lo nombre, y
+	// el de pruebas no toca el real.
+	mpReal.pagar("8001", pagoPrueba, "refunded", precio)
+	mpPrueba.pagar("7002", pagoReal, "approved", precio)
+	if aviso(t, baseReal, "8001", "") != 200 || aviso(t, basePrueba, "7002", "") != 200 {
+		t.Fatal("los avisos ajenos deben responder 200")
+	}
+
+	su := enReal.debe(200, "GET", "/admin/suscripcion", nil)
+	estados := map[string]map[string]any{}
+	for _, p := range su["pagos"].([]any) {
+		estados[p.(map[string]any)["id"].(string)] = p.(map[string]any)
+	}
+	if p := estados[pagoPrueba]; p["estado"] != "aprobado" || p["prueba"] != true || p["numeroCobro"] != nil {
+		t.Fatalf("pago de prueba: %v", p)
+	}
+	if p := estados[pagoReal]; p["estado"] != "pendiente" || p["prueba"] != false {
+		t.Fatalf("pago real: %v", p)
+	}
+
+	// El pago real aprobado sí toma el primer número de cuenta de cobro.
+	mpReal.pagar("8002", pagoReal, "approved", precio)
+	aviso(t, baseReal, "8002", "")
+	var numero *int
+	if err := pool.QueryRow(context.Background(), `select numero_cobro from pagos where id = $1`, pagoReal).Scan(&numero); err != nil || numero == nil || *numero != 1 {
+		t.Fatalf("número del pago real: %v %v", numero, err)
+	}
+
+	// La cuenta de cobro del pago de prueba existe, marcada como de prueba.
+	req, _ := http.NewRequest("GET", basePrueba+"/admin/pagos/"+pagoPrueba+"/cuenta-cobro", nil)
+	req.Header.Set("Authorization", "Bearer "+enPrueba.token)
+	r, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	if r.StatusCode != 200 || !strings.Contains(r.Header.Get("Content-Disposition"), "cuenta-de-cobro-prueba.pdf") {
+		t.Fatalf("cuenta de cobro de prueba: %d %s", r.StatusCode, r.Header.Get("Content-Disposition"))
 	}
 }
