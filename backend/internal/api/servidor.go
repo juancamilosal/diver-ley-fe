@@ -31,6 +31,7 @@ type Servidor struct {
 	pagos        pagos.Proveedor
 	urlPublica   string
 	emisor       cobro.Emisor
+	sitioPruebas bool
 	cookieSegura bool
 	confiarProxy bool
 	ahora        func() time.Time
@@ -44,7 +45,9 @@ type Opciones struct {
 	// URLPublica de la web, sin "/" al final (para volver de la pasarela).
 	URLPublica string
 	// Emisor de las cuentas de cobro; sin nombre y documento no se emiten.
-	Emisor       cobro.Emisor
+	Emisor cobro.Emisor
+	// SitioPruebas: despliegue de desarrollo, con pagos de prueba.
+	SitioPruebas bool
 	CookieSegura bool
 	// ConfiarProxy: leer la IP de X-Forwarded-For (solo detrás de un proxy propio).
 	ConfiarProxy bool
@@ -64,6 +67,7 @@ func Nuevo(o Opciones) *Servidor {
 		pagos:        o.Pagos,
 		urlPublica:   strings.TrimRight(o.URLPublica, "/"),
 		emisor:       o.Emisor,
+		sitioPruebas: o.SitioPruebas,
 		cookieSegura: o.CookieSegura,
 		confiarProxy: o.ConfiarProxy,
 		ahora:        o.Ahora,

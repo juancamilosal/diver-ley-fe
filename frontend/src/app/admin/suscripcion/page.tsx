@@ -4,7 +4,7 @@ import { CalendarDays, CreditCard, FileText, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Planes } from "@/components/Planes";
 import { Aviso, Barra, Boton, Cargando, Confirmar, Insignia, Modal, Tarjeta } from "@/components/ui";
-import { api, type Plan, type RespuestaPago, type Suscripcion } from "@/lib/api";
+import { api, type ConfigPagos, type Plan, type RespuestaPago, type Suscripcion } from "@/lib/api";
 import { fechaCorta, pesos } from "@/lib/formato";
 import { useDatos } from "@/lib/useDatos";
 
@@ -41,6 +41,7 @@ function avisoDePago(estado: RespuestaPago["pagoEstado"], plan: string): AvisoPa
 
 export default function SuscripcionPagina() {
   const { datos: su, error, setDatos } = useDatos<Suscripcion>("/admin/suscripcion");
+  const sitioPruebas = useDatos<ConfigPagos>("/pagos/config").datos?.sitioPruebas;
   const [cambiando, setCambiando] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
   const [periodo, setPeriodo] = useState<"mensual" | "anual">("mensual");
@@ -210,6 +211,7 @@ export default function SuscripcionPagina() {
           {su.pasarela === "mercadopago" ? (
             <Aviso tipo="info">
               Te llevamos a Mercado Pago para pagar con tarjeta, PSE o efectivo. Tu plan se activa apenas se apruebe el pago.
+              {sitioPruebas && " Sitio de pruebas: paga con el comprador y las tarjetas de prueba de Mercado Pago. No se cobra nada."}
             </Aviso>
           ) : (
             <Aviso tipo="info">Pasarela de pago en modo de prueba: el cobro se aprueba sin pedir tarjeta.</Aviso>

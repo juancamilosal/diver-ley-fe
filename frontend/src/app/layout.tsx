@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { AvisoPruebas } from "@/components/AvisoPruebas";
 import { RegistrarApp } from "@/components/Instalar";
 import "./globals.css";
 
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${titulo.variable} ${texto.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        <AvisoPruebas />
         {children}
         <RegistrarApp />
       </body>

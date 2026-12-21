@@ -293,9 +293,10 @@ func (s *Servidor) avisoMercadoPago(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// configPagos le dice a la web qué pasarela está activa.
+// configPagos le dice a la web qué pasarela está activa y si es el sitio de
+// pruebas (para mostrar el aviso de que los pagos no son reales).
 func (s *Servidor) configPagos(w http.ResponseWriter, _ *http.Request) {
-	responder(w, http.StatusOK, map[string]string{"pasarela": s.pagos.Nombre()})
+	responder(w, http.StatusOK, map[string]any{"pasarela": s.pagos.Nombre(), "sitioPruebas": s.sitioPruebas})
 }
 
 // ---------------------------------------------------------------------------

@@ -17,6 +17,8 @@
 //	               él, los pagos son simulados y se aprueban solos.
 //	MP_SECRETO_WEBHOOK
 //	               clave secreta de los webhooks de Mercado Pago (revisa la firma)
+//	SITIO_PRUEBAS  "true" en el despliegue de desarrollo: la web avisa que los
+//	               pagos son de prueba (va con las llaves de prueba de Mercado Pago)
 //	COBRO_NOMBRE, COBRO_DOCUMENTO, COBRO_CIUDAD, COBRO_DIRECCION, COBRO_TELEFONO,
 //	COBRO_CORREO, COBRO_NOTA
 //	               datos de quien cobra, para la cuenta de cobro en PDF. Sin
@@ -113,6 +115,7 @@ func correr() error {
 		Pagos:        proveedor,
 		URLPublica:   urlPublica,
 		Emisor:       emisor,
+		SitioPruebas: os.Getenv("SITIO_PRUEBAS") == "true",
 		CookieSegura: os.Getenv("COOKIE_SEGURA") == "true",
 		ConfiarProxy: os.Getenv("CONFIAR_PROXY") == "true",
 	})

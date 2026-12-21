@@ -91,13 +91,14 @@ func TestPagosMercadoPago(t *testing.T) {
 		DB: pool, Secreto: "prueba", URLPublica: "https://diverley.test/",
 		Pagos: pagos.MercadoPago{Token: "TEST-x", Base: apiMP.URL, SecretoAvisos: "secreto",
 			URLAvisos: "https://diverley.test/api/pagos/mercadopago"},
-		Emisor: cobro.Emisor{Nombre: "Persona de Prueba", Documento: "C.C. 1.000.000"},
+		Emisor:       cobro.Emisor{Nombre: "Persona de Prueba", Documento: "C.C. 1.000.000"},
+		SitioPruebas: true,
 	}).Rutas())
 	defer srv.Close()
 	base := srv.URL + "/api"
 	anonimo := &cliente{t: t, base: base}
 
-	if cfg := anonimo.debe(200, "GET", "/pagos/config", nil); cfg["pasarela"] != "mercadopago" {
+	if cfg := anonimo.debe(200, "GET", "/pagos/config", nil); cfg["pasarela"] != "mercadopago" || cfg["sitioPruebas"] != true {
 		t.Fatalf("config: %v", cfg)
 	}
 	precios := map[string]float64{}

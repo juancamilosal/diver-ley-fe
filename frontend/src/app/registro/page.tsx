@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Planes } from "@/components/Planes";
 import { Aviso, Boton, BotonLink, Campo, CampoNIT, Logo, Mascota, Selector, Tarjeta } from "@/components/ui";
-import { api, type Pasarela, type Plan, type Usuario } from "@/lib/api";
+import { api, type ConfigPagos, type Plan, type Usuario } from "@/lib/api";
 import { pesos } from "@/lib/formato";
 import { useDatos } from "@/lib/useDatos";
 import { useParametro } from "@/lib/useParametro";
@@ -50,7 +50,8 @@ export default function Registro() {
   const planInicial = useParametro("plan") ?? undefined;
   const [periodo, setPeriodo] = useState<"mensual" | "anual">("mensual");
   const [pagarAhora, setPagarAhora] = useState(false);
-  const pasarela = useDatos<{ pasarela: Pasarela }>("/pagos/config").datos?.pasarela;
+  const config = useDatos<ConfigPagos>("/pagos/config").datos;
+  const pasarela = config?.pasarela;
 
   const siguiente = (e: FormEvent) => {
     e.preventDefault();
@@ -223,6 +224,7 @@ export default function Registro() {
                   {pasarela === "mercadopago"
                     ? "Creamos tu cuenta y te llevamos a Mercado Pago para pagar con tarjeta, PSE o efectivo. Mientras se aprueba el pago, tu cuenta queda en prueba gratis."
                     : "Pasarela de pago en modo de prueba: el cobro se aprueba sin pedir tarjeta."}
+                  {config?.sitioPruebas && pasarela === "mercadopago" && " Sitio de pruebas: paga con el comprador y las tarjetas de prueba de Mercado Pago. No se cobra nada."}
                 </Aviso>
               </div>
             )}

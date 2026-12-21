@@ -81,6 +81,12 @@ export interface Pago {
 
 export type Pasarela = "simulado" | "mercadopago";
 
+/** GET /pagos/config: pasarela activa y si es el sitio de pruebas. */
+export interface ConfigPagos {
+  pasarela: Pasarela;
+  sitioPruebas: boolean;
+}
+
 /** Respuesta al pagar o verificar un pago: la suscripción y el pago. */
 export interface RespuestaPago extends Suscripcion {
   pagoId?: string;
