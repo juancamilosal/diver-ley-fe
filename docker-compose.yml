@@ -26,7 +26,7 @@ services:
       URL_PUBLICA: ${URL_PUBLICA:-}
       MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
       MP_SECRETO_WEBHOOK: ${MP_SECRETO_WEBHOOK:-}
-      # "true" solo en local (pagos de prueba).
+      # "true" solo en el servicio de pruebas (llaves de prueba de Mercado Pago).
       SITIO_PRUEBAS: ${SITIO_PRUEBAS:-}
       # Datos de quien cobra, para la cuenta de cobro en PDF.
       COBRO_NOMBRE: ${COBRO_NOMBRE:-}
