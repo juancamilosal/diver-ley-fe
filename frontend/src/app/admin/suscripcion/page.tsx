@@ -1,10 +1,10 @@
 "use client";
 
-import { CalendarDays, CreditCard, Users } from "lucide-react";
-import { useState } from "react";
+import { CalendarDays, CreditCard, FileText, Users } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Planes } from "@/components/Planes";
 import { Aviso, Barra, Boton, Cargando, Confirmar, Insignia, Modal, Tarjeta } from "@/components/ui";
-import { api, type Plan, type Suscripcion } from "@/lib/api";
+import { api, type Plan, type RespuestaPago, type Suscripcion } from "@/lib/api";
 import { fechaCorta, pesos } from "@/lib/formato";
 import { useDatos } from "@/lib/useDatos";
 
@@ -14,6 +14,31 @@ const estados = {
   cancelada: { texto: "No se renueva", color: "bg-naranja-suave text-naranja-oscuro" },
 };
 
+const coloresPago: Record<string, string> = {
+  aprobado: "bg-verde-suave text-verde-oscuro",
+  pendiente: "bg-dorado-suave text-dorado-oscuro",
+  rechazado: "bg-naranja-suave text-naranja-oscuro",
+  reembolsado: "bg-gris text-texto-suave",
+};
+
+type AvisoPago = { tipo: "error" | "exito" | "info"; texto: string };
+
+function avisoDePago(estado: RespuestaPago["pagoEstado"], plan: string): AvisoPago | null {
+  switch (estado) {
+    case "aprobado":
+      return { tipo: "exito", texto: `¡Pago aprobado! Tu plan ${plan} quedó activo.` };
+    case "pendiente":
+      return {
+        tipo: "info",
+        texto: "Tu pago está en proceso. Con PSE o efectivo puede tardar un poco: el plan se activa solo apenas Mercado Pago lo apruebe.",
+      };
+    case "rechazado":
+      return { tipo: "error", texto: "El pago no fue aprobado. Puedes intentarlo de nuevo con otro medio de pago." };
+    default:
+      return null;
+  }
+}
+
 export default function SuscripcionPagina() {
   const { datos: su, error, setDatos } = useDatos<Suscripcion>("/admin/suscripcion");
   const [cambiando, setCambiando] = useState(false);
@@ -21,7 +46,25 @@ export default function SuscripcionPagina() {
   const [periodo, setPeriodo] = useState<"mensual" | "anual">("mensual");
   const [pagando, setPagando] = useState(false);
   const [cancelar, setCancelar] = useState(false);
-  const [aviso, setAviso] = useState<{ tipo: "error" | "exito"; texto: string } | null>(null);
+  const [aviso, setAviso] = useState<AvisoPago | null>(null);
+
+  // Al volver de Mercado Pago la dirección trae ?pago=<id>: se confirma con
+  // el servidor, que lo consulta en Mercado Pago (no se confía en la URL).
+  useEffect(() => {
+    const pagoId = new URLSearchParams(window.location.search).get("pago");
+    if (!pagoId) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    const verificar =
+      pagoId === "error"
+        ? Promise.reject(new Error("No pudimos abrir la página de pago. Tu cuenta quedó en prueba gratis; puedes pagar desde aquí."))
+        : api<RespuestaPago>(`/admin/pagos/${encodeURIComponent(pagoId)}/verificar`, { metodo: "POST" });
+    verificar
+      .then((r) => {
+        setDatos(r);
+        setAviso(avisoDePago(r.pagoEstado, r.plan.nombre));
+      })
+      .catch((e: Error) => setAviso({ tipo: "error", texto: e.message }));
+  }, [setDatos]);
 
   if (error) return <Aviso>{error.message}</Aviso>;
   if (!su) return <Cargando />;
@@ -32,15 +75,20 @@ export default function SuscripcionPagina() {
     setPagando(true);
     setAviso(null);
     try {
-      setDatos(await api<Suscripcion>("/admin/suscripcion/pagar", { cuerpo: { planId: plan.id, periodo } }));
-      setAviso({ tipo: "exito", texto: `Pago aprobado. Tu plan ${plan.nombre} quedó activo.` });
+      const r = await api<RespuestaPago>("/admin/suscripcion/pagar", { cuerpo: { planId: plan.id, periodo } });
+      if (r.pagoUrl) {
+        // Se paga en la página de Mercado Pago; al terminar vuelve aquí.
+        window.location.assign(r.pagoUrl);
+        return;
+      }
+      setDatos(r);
+      setAviso(avisoDePago(r.pagoEstado, plan.nombre));
       setCambiando(false);
       setPlan(null);
     } catch (e) {
       setAviso({ tipo: "error", texto: (e as Error).message });
-    } finally {
-      setPagando(false);
     }
+    setPagando(false);
   };
 
   const confirmarCancelacion = async () => {
@@ -109,7 +157,7 @@ export default function SuscripcionPagina() {
           <p className="text-sm text-texto-suave">Aún no hay pagos.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-sm">
+            <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="text-left text-xs tracking-wide text-texto-suave uppercase">
                   <th className="py-2">Fecha</th>
@@ -117,6 +165,7 @@ export default function SuscripcionPagina() {
                   <th className="py-2">Valor</th>
                   <th className="py-2">Estado</th>
                   <th className="py-2">Referencia</th>
+                  {su.cuentaCobro && <th className="py-2">Cuenta de cobro</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gris">
@@ -128,9 +177,25 @@ export default function SuscripcionPagina() {
                     </td>
                     <td className="py-2.5 font-bold">{pesos(p.valor)}</td>
                     <td className="py-2.5">
-                      <Insignia color={p.estado === "aprobado" ? "bg-verde-suave text-verde-oscuro" : "bg-naranja-suave text-naranja-oscuro"}>{p.estado}</Insignia>
+                      <span title={p.detalle || undefined}>
+                        <Insignia color={coloresPago[p.estado] ?? coloresPago.rechazado}>{p.estado}</Insignia>
+                      </span>
                     </td>
-                    <td className="py-2.5 font-mono text-xs text-texto-suave">{p.referencia}</td>
+                    <td className="py-2.5 font-mono text-xs text-texto-suave">{p.idProveedor || p.referencia}</td>
+                    {su.cuentaCobro && (
+                      <td className="py-2.5">
+                        {p.numeroCobro != null && (
+                          <a
+                            href={`/api/admin/pagos/${p.id}/cuenta-cobro`}
+                            target="_blank"
+                            rel="noopener"
+                            className="inline-flex items-center gap-1.5 font-bold text-verde hover:text-verde-oscuro"
+                          >
+                            <FileText size={16} /> N.º {String(p.numeroCobro).padStart(4, "0")}
+                          </a>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -142,7 +207,13 @@ export default function SuscripcionPagina() {
       <Modal abierto={cambiando} onCerrar={() => setCambiando(false)} titulo="Elige tu plan" ancho="max-w-5xl">
         <Planes elegido={plan?.id ?? su.plan.id} onElegir={setPlan} periodo={periodo} onPeriodo={setPeriodo} />
         <div className="mt-6">
-          <Aviso tipo="info">Pasarela de pago en modo de prueba: el cobro se aprueba sin pedir tarjeta.</Aviso>
+          {su.pasarela === "mercadopago" ? (
+            <Aviso tipo="info">
+              Te llevamos a Mercado Pago para pagar con tarjeta, PSE o efectivo. Tu plan se activa apenas se apruebe el pago.
+            </Aviso>
+          ) : (
+            <Aviso tipo="info">Pasarela de pago en modo de prueba: el cobro se aprueba sin pedir tarjeta.</Aviso>
+          )}
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-end gap-4">
           {plan && (
@@ -151,7 +222,7 @@ export default function SuscripcionPagina() {
             </p>
           )}
           <Boton onClick={pagar} disabled={!plan} cargando={pagando}>
-            Pagar
+            {su.pasarela === "mercadopago" ? "Ir a pagar" : "Pagar"}
           </Boton>
         </div>
       </Modal>

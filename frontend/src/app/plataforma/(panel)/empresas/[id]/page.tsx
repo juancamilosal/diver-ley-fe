@@ -8,6 +8,8 @@ import {
   AccionesUsuario,
   CamposEmpresa,
   CamposSuscripcion,
+  EstadoPago,
+  MedioPago,
   ModalClave,
   ModalUsuario,
   cuerpoSuscripcion,
@@ -250,10 +252,10 @@ export default function EmpresaPlataforma() {
                     </td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{pesos(p.valor)}</td>
                     <td className="px-4 py-3">
-                      <Insignia color={p.estado === "aprobado" ? "bg-verde-suave text-verde-oscuro" : "bg-naranja-suave text-naranja-oscuro"}>{p.estado}</Insignia>
+                      <EstadoPago pago={p} />
                     </td>
                     <td className="px-4 py-3 text-texto-suave">
-                      {p.proveedor} · {p.referencia}
+                      <MedioPago pago={p} />
                     </td>
                   </tr>
                 ))}

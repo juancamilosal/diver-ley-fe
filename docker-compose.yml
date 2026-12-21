@@ -22,6 +22,18 @@ services:
       # Administrador de la plataforma (ve y administra todas las empresas).
       PLATAFORMA_CORREO: ${PLATAFORMA_CORREO:-}
       PLATAFORMA_CLAVE: ${PLATAFORMA_CLAVE:-}
+      # Pagos con Mercado Pago. Sin MP_ACCESS_TOKEN los pagos son simulados.
+      URL_PUBLICA: ${URL_PUBLICA:-}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      MP_SECRETO_WEBHOOK: ${MP_SECRETO_WEBHOOK:-}
+      # Datos de quien cobra, para la cuenta de cobro en PDF.
+      COBRO_NOMBRE: ${COBRO_NOMBRE:-}
+      COBRO_DOCUMENTO: ${COBRO_DOCUMENTO:-}
+      COBRO_CIUDAD: ${COBRO_CIUDAD:-}
+      COBRO_DIRECCION: ${COBRO_DIRECCION:-}
+      COBRO_TELEFONO: ${COBRO_TELEFONO:-}
+      COBRO_CORREO: ${COBRO_CORREO:-}
+      COBRO_NOTA: ${COBRO_NOTA:-}
       ENTORNO: produccion
       COOKIE_SEGURA: "true"
       CONFIAR_PROXY: "true"

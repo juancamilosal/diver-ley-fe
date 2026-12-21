@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Aviso, Cargando, Insignia, Tarjeta } from "@/components/ui";
+import { EstadoPago, MedioPago } from "@/components/Plataforma";
+import { Aviso, Cargando, Tarjeta } from "@/components/ui";
 import { fechaHora, pesos } from "@/lib/formato";
 import type { PagoPlataforma } from "@/lib/plataforma";
 import { useDatos } from "@/lib/useDatos";
@@ -50,10 +51,10 @@ export default function PagosPlataforma() {
                     </td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{pesos(p.valor)}</td>
                     <td className="px-4 py-3">
-                      <Insignia color={p.estado === "aprobado" ? "bg-verde-suave text-verde-oscuro" : "bg-naranja-suave text-naranja-oscuro"}>{p.estado}</Insignia>
+                      <EstadoPago pago={p} />
                     </td>
                     <td className="px-4 py-3 text-texto-suave">
-                      {p.proveedor} · {p.referencia}
+                      <MedioPago pago={p} />
                     </td>
                   </tr>
                 ))}

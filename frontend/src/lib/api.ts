@@ -71,6 +71,22 @@ export interface Pago {
   proveedor: string;
   referencia: string;
   creado: string;
+  /** Estado tal como lo da la pasarela, por ejemplo "rejected cc_rejected_insufficient_amount". */
+  detalle: string;
+  /** Id del pago en la pasarela (operación de Mercado Pago). */
+  idProveedor: string;
+  /** Número de la cuenta de cobro; solo en pagos aprobados. */
+  numeroCobro: number | null;
+}
+
+export type Pasarela = "simulado" | "mercadopago";
+
+/** Respuesta al pagar o verificar un pago: la suscripción y el pago. */
+export interface RespuestaPago extends Suscripcion {
+  pagoId?: string;
+  pagoEstado?: "aprobado" | "pendiente" | "rechazado" | "reembolsado";
+  /** Página de la pasarela a la que hay que ir a pagar. */
+  pagoUrl?: string;
 }
 
 export interface Suscripcion {
@@ -84,6 +100,9 @@ export interface Suscripcion {
   colaboradoresActivos: number;
   pagos: Pago[] | null;
   planes: Plan[] | null;
+  pasarela: Pasarela;
+  /** Los pagos aprobados tienen cuenta de cobro en PDF. */
+  cuentaCobro: boolean;
 }
 
 export interface Empresa {

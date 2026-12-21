@@ -27,7 +27,8 @@ backend/   API en Go (net/http, pgx, PostgreSQL, JWT)
   internal/api        rutas y lógica de cada pantalla
   internal/juego      reglas del juego (XP, racha, niveles, calificación)
   internal/plantilla  contenido de ejemplo tomado de la app móvil
-  internal/pagos      pasarela de pagos (por ahora simulada)
+  internal/pagos      pasarela de pagos: Mercado Pago (Checkout Pro) o simulada
+  internal/cobro      cuenta de cobro en PDF de cada pago aprobado
   internal/db         conexión y migraciones (se aplican al arrancar)
 frontend/  web en Next.js 16 (App Router, Tailwind 4; fuentes Plus Jakarta Sans e Inter)
   src/app/            páginas: inicio, registro, ingresar, /admin y /app
@@ -87,6 +88,11 @@ La web queda en http://localhost:3000 y la API en http://localhost:8080.
 | `COOKIE_SEGURA` | `true` en producción (solo HTTPS). |
 | `PLATAFORMA_CORREO` y `PLATAFORMA_CLAVE` | Administrador de la plataforma. Al arrancar, la API lo crea o le pone esa clave (mínimo 8 caracteres). |
 | `CONFIAR_PROXY` | `true` si la API está detrás de la web o de un proxy (usa `X-Forwarded-For` para el límite de intentos de ingreso). |
+| `URL_PUBLICA` | Dirección de la web, por ejemplo `https://diverley.valkiriacode.com`. Obligatoria con Mercado Pago. |
+| `MP_ACCESS_TOKEN` | Access Token de Mercado Pago (de prueba o de producción). Sin él los pagos son simulados y se aprueban solos. |
+| `MP_SECRETO_WEBHOOK` | Clave secreta de los webhooks de Mercado Pago, para revisar la firma de cada aviso. |
+| `COBRO_NOMBRE`, `COBRO_DOCUMENTO` | Quien cobra, para la cuenta de cobro en PDF. Sin los dos no se emiten. |
+| `COBRO_CIUDAD`, `COBRO_DIRECCION`, `COBRO_TELEFONO`, `COBRO_CORREO`, `COBRO_NOTA` | Opcionales, para la cuenta de cobro. |
 
 ### Demo (después de `cmd/semilla`)
 
@@ -130,6 +136,8 @@ servirla con HTTPS.
 2. En las variables, definir `POSTGRES_PASSWORD` y `JWT_SECRETO` (valores largos y aleatorios).
 3. Asignar el dominio al servicio `web` con el puerto: `https://diverley.valkiriacode.com:3000`.
 4. Desplegar. La API crea las tablas al arrancar.
+5. Para cobrar con Mercado Pago, agregar `URL_PUBLICA`, `MP_ACCESS_TOKEN`, `MP_SECRETO_WEBHOOK` y
+   los `COBRO_*` (ver [Pagos con Mercado Pago](#pagos-con-mercado-pago)) y volver a desplegar.
 
 ## Pruebas
 
@@ -203,7 +211,8 @@ Todas las rutas empiezan por `/api`. Las respuestas son JSON y los errores llega
 `{"error": "mensaje"}`.
 
 - **Pública:**
-  - `GET salud`, `GET planes`, `POST registro`;
+  - `GET salud`, `GET planes`, `POST registro` (con `pagarAhora` devuelve `pagoUrl`);
+  - `GET pagos/config` (pasarela activa) y `POST pagos/mercadopago` (webhook);
   - `POST auth/ingresar` (correo y clave);
   - `POST auth/ingresar-codigo` (código de empresa, documento y clave);
   - `POST auth/salir`.
@@ -211,6 +220,7 @@ Todas las rutas empiezan por `/api`. Las respuestas son JSON y los errores llega
 - **Administrador (`admin/…`):**
   - `resumen`, `empresa`;
   - `suscripcion` (con `pagar` y `cancelar`);
+  - `pagos/{id}/verificar` y `pagos/{id}/cuenta-cobro` (PDF);
   - `colaboradores` (CRUD y `{id}/clave`);
   - `temas` (CRUD e `importar-ejemplo`);
   - `evaluaciones` (CRUD, `importar-ejemplo` y `{id}/resultados`).
@@ -227,7 +237,9 @@ Para conectar la app móvil basta con ingresar por `auth/ingresar-codigo`, guard
 
 ## Pendiente
 
-- **Pasarela de pagos real** (Wompi o Mercado Pago con checkout alojado). Hoy `pagos.Simulado` aprueba todo.
+- **Cobro automático** de cada periodo con tarjeta guardada (suscripciones de Mercado Pago). Hoy se paga
+  cada periodo desde Suscripción.
+- **Factura electrónica** (Alegra, Siigo u otro) si quien cobra pasa a estar obligado a facturar.
 - **Precios definitivos.** Los de los planes son de ejemplo.
 - **Correos:** bienvenida, clave temporal, vencimiento y recordatorios de evaluación.
 - **Conectar la app móvil a esta API.** Hoy usa contenido local.
@@ -260,3 +272,33 @@ La web se instala como app desde el navegador (PWA): queda con su ícono, abre a
 ## Contraseña provisional
 
 La contraseña que pone el administrador al crear un colaborador (o al restablecerla), y la que pone el dueño de la plataforma a cualquier usuario, es **provisional** (`usuarios.clave_provisional`, migración 005). Al ingresar, la persona ve "Crea tu propia contraseña" (`components/CrearClave.tsx`) y no puede seguir hasta crearla. En ese paso no se pide la contraseña actual y la nueva debe ser distinta. Después, cambiarla desde el perfil sí pide la actual.
+
+## Pagos con Mercado Pago
+
+- **Cómo se paga:** con Checkout Pro. El administrador elige el plan y va a la página de Mercado Pago
+  (tarjeta, PSE o efectivo). Los datos de la tarjeta nunca pasan por este servidor.
+- **Al registrarse con "Pagar ahora":** la empresa queda creada en prueba gratis y el plan se activa
+  cuando se aprueba el pago.
+- **Cómo se confirma:** Mercado Pago avisa a `POST /api/pagos/mercadopago` y, al volver, la web pide
+  `admin/pagos/{id}/verificar`. En los dos casos la API consulta el pago en Mercado Pago con el token;
+  nunca confía en lo que diga el navegador ni el aviso.
+- **Controles:**
+  - el valor y la moneda (COP) deben coincidir con el cobro;
+  - cada pago extiende la suscripción una sola vez, aunque el aviso llegue repetido;
+  - los avisos de pagos que no son de DiverLey se ignoran;
+  - un reembolso queda marcado, pero la suscripción la ajusta el dueño en el panel.
+- **Si un aviso no llegó:** al abrir Suscripción se revisan los pagos pendientes de los últimos 3 días.
+- **Renovación:** renovar el mismo plan vigente suma desde el final del periodo; cambiar de plan o pagar
+  después de la prueba empieza ese día.
+- **Cuenta de cobro:**
+  - cada pago aprobado recibe un número consecutivo (`numero_cobro`, migración 006);
+  - el PDF sale en Suscripción y en el panel de la plataforma (`internal/cobro`), con los datos de
+    `COBRO_*`;
+  - no es una factura electrónica.
+- **Configuración en Mercado Pago Developers:**
+  1. Crear una aplicación (Checkout Pro) en "Tus integraciones".
+  2. Copiar el Access Token de prueba o de producción a `MP_ACCESS_TOKEN`.
+  3. En Webhooks, poner la URL `https://diverley.valkiriacode.com/api/pagos/mercadopago`, marcar el
+     evento "Pagos" y copiar la clave secreta a `MP_SECRETO_WEBHOOK`.
+- **Pruebas locales:** sin `MP_ACCESS_TOKEN` todo funciona con la pasarela simulada. `go test` prueba el
+  flujo completo contra un Mercado Pago falso (`internal/api/pagos_test.go`).

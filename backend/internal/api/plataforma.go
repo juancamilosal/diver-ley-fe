@@ -134,6 +134,7 @@ func (s *Servidor) rutasPlataforma(m *http.ServeMux) {
 	p("DELETE /api/plataforma/usuarios/{id}", s.plataformaEliminarUsuario)
 	p("POST /api/plataforma/usuarios/{id}/clave", s.plataformaClave)
 	p("GET /api/plataforma/pagos", s.plataformaPagos)
+	p("GET /api/plataforma/pagos/{id}/cuenta-cobro", s.cuentaDeCobroPlataforma)
 }
 
 func (s *Servidor) plataformaYo(w http.ResponseWriter, r *http.Request, ses *auth.Sesion) error {
@@ -717,8 +718,7 @@ type PagoPlataforma struct {
 }
 
 func (s *Servidor) pagosPlataforma(ctx context.Context, limite int) ([]PagoPlataforma, error) {
-	filas, err := s.db.Query(ctx, `select g.id, g.plan_id, g.periodo, g.valor, g.estado, g.proveedor, g.referencia,
-			g.creado, e.id, e.razon_social
+	filas, err := s.db.Query(ctx, `select `+columnasPago+`, e.id, e.razon_social
 		from pagos g join empresas e on e.id = g.empresa_id
 		order by g.creado desc limit $1`, limite)
 	if err != nil {
@@ -726,8 +726,7 @@ func (s *Servidor) pagosPlataforma(ctx context.Context, limite int) ([]PagoPlata
 	}
 	ps, err := pgx.CollectRows(filas, func(f pgx.CollectableRow) (PagoPlataforma, error) {
 		var p PagoPlataforma
-		err := f.Scan(&p.ID, &p.PlanID, &p.Periodo, &p.Valor, &p.Estado, &p.Proveedor, &p.Referencia,
-			&p.Creado, &p.EmpresaID, &p.Empresa)
+		err := f.Scan(append(p.destinos(), &p.EmpresaID, &p.Empresa)...)
 		return p, err
 	})
 	if ps == nil {

@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"net/mail"
 	"regexp"
@@ -178,16 +179,6 @@ func (s *Servidor) registrarEmpresa(w http.ResponseWriter, r *http.Request) erro
 	}
 
 	ahora := s.ahora()
-	var res resultadoPago
-	if p.PagarAhora {
-		res, err = s.cobrar(ctx, "", plan, p.Periodo)
-		if err != nil {
-			return err
-		}
-		if res.Estado != "aprobado" {
-			return fallo(http.StatusPaymentRequired, "El pago no fue aprobado. Revisa el medio de pago e intenta de nuevo.")
-		}
-	}
 
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
@@ -200,20 +191,11 @@ func (s *Servidor) registrarEmpresa(w http.ResponseWriter, r *http.Request) erro
 		return err
 	}
 
-	estado, fin := "prueba", ahora.AddDate(0, 0, DiasPrueba)
-	if p.PagarAhora {
-		estado, fin = "activa", finPeriodo(ahora, p.Periodo)
-	}
+	// La empresa empieza en prueba gratis. Si elige pagar ya, el plan se
+	// activa cuando el pago se aprueba (al instante con la pasarela simulada).
 	if _, err := tx.Exec(ctx, `insert into suscripciones (empresa_id, plan_id, estado, periodo, inicio, fin)
-		values ($1, $2, $3, $4, $5, $6)`, empresaID, plan.ID, estado, p.Periodo, ahora, fin); err != nil {
+		values ($1, $2, 'prueba', $3, $4, $5)`, empresaID, plan.ID, p.Periodo, ahora, ahora.AddDate(0, 0, DiasPrueba)); err != nil {
 		return err
-	}
-	if p.PagarAhora {
-		if _, err := tx.Exec(ctx, `insert into pagos (empresa_id, plan_id, periodo, valor, estado, proveedor, referencia)
-			values ($1, $2, $3, $4, $5, $6, $7)`,
-			empresaID, plan.ID, p.Periodo, res.Valor, res.Estado, s.pagos.Nombre(), res.Referencia); err != nil {
-			return err
-		}
 	}
 
 	var usuarioID string
@@ -232,11 +214,26 @@ func (s *Servidor) registrarEmpresa(w http.ResponseWriter, r *http.Request) erro
 		return err
 	}
 	s.ponerCookie(w, token)
+	res := map[string]any{"token": token}
+	if p.PagarAhora {
+		ini, err := s.iniciarPago(ctx, empresaID, plan, p.Periodo)
+		if err != nil {
+			// La cuenta ya existe y queda en prueba: puede pagar desde Suscripción.
+			slog.Error("no se pudo iniciar el pago del registro", "empresa", empresaID, "error", err)
+			res["pagoError"] = "No pudimos abrir la página de pago. Tu cuenta quedó en prueba gratis y puedes pagar desde Suscripción."
+		} else {
+			res["pagoId"], res["pagoEstado"] = ini.ID, ini.Estado
+			if ini.URL != "" {
+				res["pagoUrl"] = ini.URL
+			}
+		}
+	}
 	u, err := s.usuarioActual(ctx, usuarioID)
 	if err != nil {
 		return err
 	}
-	responder(w, http.StatusCreated, map[string]any{"token": token, "usuario": u})
+	res["usuario"] = u
+	responder(w, http.StatusCreated, res)
 	return nil
 }
 
@@ -245,12 +242,6 @@ func finPeriodo(desde time.Time, periodo string) time.Time {
 		return desde.AddDate(1, 0, 0)
 	}
 	return desde.AddDate(0, 1, 0)
-}
-
-type resultadoPago struct {
-	Estado     string
-	Referencia string
-	Valor      int
 }
 
 // ---------------------------------------------------------------------------
