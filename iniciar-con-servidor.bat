@@ -1,5 +1,6 @@
 @echo off
-rem Doble clic: levanta la web en http://localhost:3000 usando la API del servidor.
+rem Doble clic: levanta la web en http://localhost:3000. Por defecto usa la API local
+rem (http://localhost:8080). Para una API publicada: set API_URL=https://... (usa la base REAL).
 cd /d "%~dp0frontend"
 where node >nul 2>nul
 if errorlevel 1 (

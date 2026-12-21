@@ -42,18 +42,25 @@ API.
 La sesión va en la cookie `diverley_sesion` (httpOnly). La app móvil puede usar el mismo
 token con `Authorization: Bearer`.
 
-## Correr la web en local con la API del servidor
+## Correr la web en local sin Go ni Docker
 
-Solo hace falta Node 22 (https://nodejs.org/). No usa Docker, Go ni PostgreSQL.
+Solo hace falta Node 22 (https://nodejs.org/).
 
 - **Windows:** doble clic en `iniciar-con-servidor.bat`.
 - **Mac:** doble clic en `iniciar-con-servidor.command` (la primera vez: clic derecho > Abrir).
 - **Desde la terminal:** `cd frontend && npm install && npm run servidor`.
 
-La web queda en http://localhost:3000 y reenvía `/api` a https://diverley.valkiriacode.com
-(se cambia con `API_URL`). Ojo:
+La web queda en http://localhost:3000 y reenvía `/api` a `API_URL`. **Por defecto es la API local**
+(`http://localhost:8080`, ver [Correr en local](#correr-en-local)), con su propia base.
 
-- Lo que se cambie se guarda en los datos reales del servidor.
+Antes el valor por defecto era https://diverley.valkiriacode.com: por eso una empresa registrada desde
+`localhost:3000` quedó en la base de producción. Para usar una API publicada hay que pedirlo a
+propósito, sabiendo que **producción y pruebas usan la base real**:
+
+```bash
+API_URL=https://diverley-pruebas.valkiriacode.com npm run servidor
+```
+
 - Usar Chrome, Edge o Firefox: la cookie de sesión del servidor es solo HTTPS y Safari no la
   acepta en `localhost`.
 - La API del servidor debe tener la misma versión que la web local (dar Redeploy en Coolify).
@@ -84,7 +91,7 @@ La web queda en http://localhost:3000 y la API en http://localhost:8080.
 
 | Variable | Uso |
 |---|---|
-| `DATABASE_URL` | Conexión a PostgreSQL. Si falta, la API usa la base `db` del mismo compose con `POSTGRES_PASSWORD` (así funciona en local sin definirla). En Coolify se define siempre (ver abajo). |
+| `DATABASE_URL` | Conexión a PostgreSQL. Si falta, la API usa la base `db` con `POSTGRES_PASSWORD`. En `docker-compose.yml` ya va armada; en el recurso de pruebas apunta a la base de producción (ver abajo). |
 | `JWT_SECRETO` | Secreto de las sesiones. Obligatorio con `ENTORNO=produccion`. |
 | `PUERTO` | Puerto (8080 por defecto). |
 | `COOKIE_SEGURA` | `true` en producción (solo HTTPS). |
@@ -142,25 +149,45 @@ servirla con HTTPS.
 5. Para cobrar con Mercado Pago, agregar `URL_PUBLICA`, `MP_ACCESS_TOKEN`, `MP_SECRETO_WEBHOOK` y
    los `COBRO_*` (ver [Pagos con Mercado Pago](#pagos-con-mercado-pago)) y volver a desplegar.
 
-#### Dos recursos: producción y pruebas
+#### Recurso de pruebas
 
-Los dos recursos usan este mismo `docker-compose.yml` y tienen activado "Connect to the predefined
-Coolify network", así que sus contenedores quedan en la misma red `coolify`. En esa red los nombres
-cortos (`db`, `api`, `web`) existen para los dos stacks a la vez: la web podría llamar a la API del
-otro ambiente y la API a la base del otro. Por eso en Coolify se usan los nombres fijos de los
-contenedores (`<servicio>-<id del recurso>`) con estas dos variables:
+Producción y pruebas son dos recursos Docker Compose distintos, ambos con **"Connect to predefined
+Coolify network" apagado**:
 
-| Recurso | `DATABASE_URL` | `API_URL` |
+| | Producción | Pruebas |
 |---|---|---|
-| **Producción** (rama `main`, `https://diverley.valkiriacode.com`) | `postgres://postgres:<POSTGRES_PASSWORD de producción>@db-joynemprxq4dtpjx8k2sq5rv:5432/diverley?sslmode=disable` | `http://api-joynemprxq4dtpjx8k2sq5rv:8080` |
-| **Pruebas** (rama `develop`, `https://diverley-pruebas.valkiriacode.com`) | la misma de producción: `postgres://postgres:<POSTGRES_PASSWORD de producción>@db-joynemprxq4dtpjx8k2sq5rv:5432/diverley?sslmode=disable` | `http://api-ixrjt9a4ndqyoqnlbvm5tcsh:8080` |
+| Rama | `main` | `develop` |
+| Dominio | https://diverley.valkiriacode.com (servicio `web`) | https://diverley-pruebas.valkiriacode.com (servicio `web-pruebas`) |
+| Docker compose location | `/docker-compose.yml` | `/docker-compose.pruebas.yml` |
+| Servicios | `db`, `api`, `web` (contenedores `<servicio>-joynemprxq4dtpjx8k2sq5rv`) | `api-pruebas`, `web-pruebas` (sin base) |
+| Base | la suya (`db`) | la de producción |
+| Mercado Pago | llaves de producción | llaves de prueba |
+
+`docker-compose.pruebas.yml` no tiene servicio `db`:
+
+- `api-pruebas` se une, además de a su red, a la red de Docker de producción
+  (`joynemprxq4dtpjx8k2sq5rv`, externa) para alcanzar el contenedor `db-joynemprxq4dtpjx8k2sq5rv`.
+- `web-pruebas` llama a la API por `http://api-pruebas:8080`, fijo en el compose, en el build y al
+  correr.
+- Los servicios se llaman distinto a los de producción para que nada choque en esa red.
+- Producción debe estar desplegada antes: si su red no existe, pruebas no arranca.
+
+Variables del recurso de pruebas en Coolify:
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | `postgres://postgres:<POSTGRES_PASSWORD de producción>@db-joynemprxq4dtpjx8k2sq5rv:5432/diverley?sslmode=disable` (obligatoria) |
+| `JWT_SECRETO` | obligatoria; si es igual al de producción, la sesión sirve en los dos sitios |
+| `PLATAFORMA_CORREO`, `PLATAFORMA_CLAVE` | las del dueño |
+| `URL_PUBLICA` | `https://diverley-pruebas.valkiriacode.com` (es el valor por defecto) |
+| `MP_ACCESS_TOKEN`, `MP_SECRETO_WEBHOOK` | las de **prueba** de Mercado Pago |
+| `SITIO_PRUEBAS` | `true` (es el valor por defecto) |
+| `COBRO_*` | las mismas de producción |
 
 - Si la clave tiene caracteres como `@`, `/`, `:` o `#`, va escapada en la URL (`%40`, `%2F`, `%3A`,
   `%23`).
-- `POSTGRES_PASSWORD` sigue haciendo falta en los dos (el compose la pide para su servicio `db`). En
-  producción es la clave de la base real; en pruebas, su `db` propia no se usa.
-- En local no se define ninguna de las dos: la web usa `http://api:8080` y la API arma la conexión a
-  `db` con `POSTGRES_PASSWORD`.
+- Pruebas ya no usa `POSTGRES_PASSWORD` ni `API_URL`: se pueden borrar de ese recurso.
+- Producción no cambia: sigue con `docker-compose.yml` y sus variables de siempre.
 
 ## Pruebas
 
@@ -325,7 +352,7 @@ La contraseña que pone el administrador al crear un colaborador (o al restablec
      evento "Pagos" y copiar la clave secreta a `MP_SECRETO_WEBHOOK`.
 - **Ambientes:** dos servicios en Coolify, con el mismo código y distintas variables.
   - **Pruebas** (rama `develop`, `https://diverley-pruebas.valkiriacode.com`): **comparte la base con
-    producción** (`DATABASE_URL` apunta a ella; ver [Dos recursos](#dos-recursos-producción-y-pruebas)), llaves de **prueba**, webhook en modo prueba y
+    producción** (`DATABASE_URL` apunta a ella; ver [Recurso de pruebas](#recurso-de-pruebas)), llaves de **prueba**, webhook en modo prueba y
     `SITIO_PRUEBAS=true`. Se paga con el comprador y las tarjetas de prueba de Mercado Pago.
   - Los pagos del servicio de pruebas quedan con `prueba = true` (migración 007): se ven con la marca
     "prueba", su cuenta de cobro dice "documento de prueba, sin validez" y no toma número del

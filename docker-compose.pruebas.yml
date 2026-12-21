@@ -1,0 +1,63 @@
+# Diver_Ley web, recurso de PRUEBAS en Coolify (rama develop,
+# https://diverley-pruebas.valkiriacode.com). Producción usa docker-compose.yml.
+#
+# - No tiene base propia: usa la de producción (contenedor
+#   db-joynemprxq4dtpjx8k2sq5rv), por la red de Docker de producción
+#   "joynemprxq4dtpjx8k2sq5rv". Si producción no está desplegada, esa red no
+#   existe y este compose no arranca.
+# - Los servicios se llaman api-pruebas y web-pruebas para no chocar con los
+#   nombres "db", "api" y "web" de producción en esa red.
+# - En Coolify: "Docker compose location" = /docker-compose.pruebas.yml, el
+#   dominio va en web-pruebas (puerto 3000) y "Connect to predefined Coolify
+#   network" queda APAGADO.
+services:
+  api-pruebas:
+    build: ./backend
+    environment:
+      # postgres://postgres:<clave de producción>@db-joynemprxq4dtpjx8k2sq5rv:5432/diverley?sslmode=disable
+      DATABASE_URL: ${DATABASE_URL:?Define DATABASE_URL con la base de producción}
+      JWT_SECRETO: ${JWT_SECRETO:?Define JWT_SECRETO}
+      # Administrador de la plataforma (ve y administra todas las empresas).
+      PLATAFORMA_CORREO: ${PLATAFORMA_CORREO:-}
+      PLATAFORMA_CLAVE: ${PLATAFORMA_CLAVE:-}
+      # Mercado Pago con llaves de PRUEBA.
+      URL_PUBLICA: ${URL_PUBLICA:-https://diverley-pruebas.valkiriacode.com}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      MP_SECRETO_WEBHOOK: ${MP_SECRETO_WEBHOOK:-}
+      # Marca los pagos como prueba y muestra el aviso "Sitio de pruebas".
+      SITIO_PRUEBAS: ${SITIO_PRUEBAS:-true}
+      # Datos de quien cobra, para la cuenta de cobro en PDF.
+      COBRO_NOMBRE: ${COBRO_NOMBRE:-}
+      COBRO_DOCUMENTO: ${COBRO_DOCUMENTO:-}
+      COBRO_CIUDAD: ${COBRO_CIUDAD:-}
+      COBRO_DIRECCION: ${COBRO_DIRECCION:-}
+      COBRO_TELEFONO: ${COBRO_TELEFONO:-}
+      COBRO_CORREO: ${COBRO_CORREO:-}
+      COBRO_NOTA: ${COBRO_NOTA:-}
+      ENTORNO: produccion
+      COOKIE_SEGURA: "true"
+      CONFIAR_PROXY: "true"
+    networks:
+      - default
+      - produccion
+
+  web-pruebas:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://api-pruebas:8080
+    environment:
+      # Se lee al correr (src/proxy.ts); el build usa el mismo valor.
+      API_URL: http://api-pruebas:8080
+    expose:
+      - "3000"
+    depends_on:
+      - api-pruebas
+    networks:
+      - default
+
+networks:
+  # Red de Docker del recurso de producción, creada por Coolify.
+  produccion:
+    name: joynemprxq4dtpjx8k2sq5rv
+    external: true
