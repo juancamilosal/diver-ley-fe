@@ -377,3 +377,7 @@ La contraseña que pone el administrador al crear un colaborador (o al restablec
   `SITIO_PRUEBAS=true`). Mercado Pago no puede avisar a `localhost` ni volver solo a una dirección
   http: después de pagar se toca "Volver al sitio" y la página de suscripción confirma el pago
   consultando a Mercado Pago.
+- Con una llave `TEST-...` la API manda al **checkout de pruebas** (`sandbox_init_point`). Allí se paga
+  en una ventana de incógnito, con el **comprador de prueba**, nunca con la cuenta real: si no, Mercado
+  Pago dice "Una de las partes con la que intentas hacer el pago es de prueba". Con la llave de una
+  cuenta de prueba tipo vendedor (`APP_USR-...`) se usa el checkout normal.

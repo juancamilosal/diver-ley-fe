@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -15,7 +16,7 @@ import (
 func TestMercadoPago(t *testing.T) {
 	var recibida preferencia
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Authorization") != "Bearer TEST-token" {
+		if a := r.Header.Get("Authorization"); a != "Bearer TEST-token" && a != "Bearer APP_USR-token" {
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
@@ -23,7 +24,7 @@ func TestMercadoPago(t *testing.T) {
 		case r.Method == "POST" && r.URL.Path == "/checkout/preferences":
 			recibida = preferencia{}
 			_ = json.NewDecoder(r.Body).Decode(&recibida)
-			_, _ = w.Write([]byte(`{"id":"pref-1","init_point":"https://www.mercadopago.com.co/checkout/v1/redirect?pref_id=pref-1"}`))
+			_, _ = w.Write([]byte(`{"id":"pref-1","init_point":"https://www.mercadopago.com.co/checkout/v1/redirect?pref_id=pref-1","sandbox_init_point":"https://sandbox.mercadopago.com.co/checkout/v1/redirect?pref_id=pref-1"}`))
 		case r.URL.Path == "/v1/payments/123":
 			_, _ = w.Write([]byte(`{"id":123,"status":"approved","status_detail":"accredited","external_reference":"pago-1",
 				"transaction_amount":120000,"currency_id":"COP","date_approved":"2026-12-21T10:00:00.000-05:00"}`))
@@ -47,7 +48,8 @@ func TestMercadoPago(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if ini.Estado != Pendiente || ini.Referencia != "pref-1" || ini.URL == "" {
+	// Con llave TEST- se paga en el checkout de pruebas.
+	if ini.Estado != Pendiente || ini.Referencia != "pref-1" || !strings.Contains(ini.URL, "sandbox.") {
 		t.Fatalf("inicio: %+v", ini)
 	}
 	if recibida.ExternalReference != "pago-1" || recibida.Items[0].UnitPrice != 120000 || recibida.Items[0].CurrencyID != "COP" ||
@@ -63,6 +65,13 @@ func TestMercadoPago(t *testing.T) {
 	}
 	if recibida.NotificationURL != "" || recibida.AutoReturn != "" || recibida.BackURLs["success"] == "" {
 		t.Fatalf("preferencia local: %+v", recibida)
+	}
+
+	// Con llave de producción (o de un vendedor de prueba), el checkout normal.
+	real := mp
+	real.Token = "APP_USR-token"
+	if ini, err := real.Iniciar(ctx, Cobro{PagoID: "pago-3", Descripcion: "Plan", Valor: 1}); err != nil || strings.Contains(ini.URL, "sandbox.") {
+		t.Fatalf("checkout normal: %+v %v", ini, err)
 	}
 
 	c, err := mp.Consultar(ctx, "123")

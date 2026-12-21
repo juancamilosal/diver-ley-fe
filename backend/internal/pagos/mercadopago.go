@@ -131,16 +131,24 @@ func (m MercadoPago) Iniciar(ctx context.Context, c Cobro) (Inicio, error) {
 		}
 	}
 	var res struct {
-		ID        string `json:"id"`
-		InitPoint string `json:"init_point"`
+		ID         string `json:"id"`
+		InitPoint  string `json:"init_point"`
+		SandboxURL string `json:"sandbox_init_point"`
 	}
 	if err := m.pedir(ctx, http.MethodPost, "/checkout/preferences", p, &res); err != nil {
 		return Inicio{}, err
 	}
-	if res.InitPoint == "" {
+	pagina := res.InitPoint
+	// Con las credenciales de prueba (TEST-...) se paga en el checkout de
+	// pruebas (sandbox); en el normal Mercado Pago dice "Una de las partes con
+	// la que intentas hacer el pago es de prueba".
+	if strings.HasPrefix(m.Token, "TEST-") && res.SandboxURL != "" {
+		pagina = res.SandboxURL
+	}
+	if pagina == "" {
 		return Inicio{}, errors.New("mercado pago no devolvió la página de pago")
 	}
-	return Inicio{Estado: Pendiente, Referencia: res.ID, URL: res.InitPoint}, nil
+	return Inicio{Estado: Pendiente, Referencia: res.ID, URL: pagina}, nil
 }
 
 type pagoMP struct {
